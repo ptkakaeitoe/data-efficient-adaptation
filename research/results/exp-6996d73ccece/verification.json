@@ -1,0 +1,12 @@
+{
+  "all_expected_runs_present": true,
+  "expected_runs": 10,
+  "adapted_run_tokens": [
+    262144
+  ],
+  "all_completed": true,
+  "all_test_n": [
+    80
+  ],
+  "all_protocol_hashes_match": true
+}

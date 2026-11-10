@@ -139,7 +139,7 @@ def export(identifier: str, format: Literal['json', 'csv'] = 'json'):
     summary = summarize_runs(runs)
     if format == 'csv':
         stream = io.StringIO()
-        names = ['condition', 'seed', 'stage', 'processed_tokens', 'train_seconds', 'peak_memory_gb', 'exact_match', 'token_f1', 'answer_nll']
+        names = ['condition', 'seed', 'stage', 'processed_tokens', 'supervised_tokens', 'train_seconds', 'training_peak_memory_gb', 'peak_memory_gb', 'exact_match', 'token_f1', 'answer_nll']
         writer = csv.DictWriter(stream, fieldnames=names); writer.writeheader()
         for run in runs:
             metric = run.get('test') or run.get('validation') or {}

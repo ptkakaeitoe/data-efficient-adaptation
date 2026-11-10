@@ -1,0 +1,101 @@
+{
+  "id": "qa-e873f9a0a191",
+  "name": "Myanmar reading comprehension",
+  "created_at": "2026-11-10T16:31:59.780319+00:00",
+  "specification": {
+    "dataset_id": "processed:wikipedia",
+    "train_articles": 160,
+    "validation_articles": 40,
+    "test_articles": 80,
+    "seed": 2026,
+    "teacher": {
+      "repository": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+      "revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+      "path": "/Users/ptk/Downloads/first_ml_model/artifacts/base_models/Qwen2.5-1.5B-Instruct-4bit",
+      "license": "apache-2.0",
+      "downloaded_at": "2026-11-10T15:58:49.024732+00:00"
+    },
+    "schema_version": 2,
+    "filtering": "Exact span, English answer, and independent round-trip answer consistency; silver labels",
+    "source_hashes": {
+      "train": "fa33bf6e627ab346a24101d99cb2d58f637814f98cd62080f3d2363f9ff3bec1",
+      "validation": "073f1bcd6bd71fe6093860b5df3c49cb29d97a55460b672c72a9af0b3ab52f7c",
+      "test": "dbf66d64fbf2b51d259ff9edc3305739f456e1651abeab1fcd725abeffd4e3e8"
+    }
+  },
+  "counts": {
+    "train": 160,
+    "validation": 40,
+    "test": 80
+  },
+  "limited_ids": [
+    "0328af806bfd65f5",
+    "0754c5dbe261f561",
+    "0f8f2a1f5d9c4803",
+    "142b72d99a7f1dc2",
+    "1c669f5d81389174",
+    "23947c57e62bb34a",
+    "27a9fb14e9b148ec",
+    "3bfc7a0f6dd025f7",
+    "3c6acfc19567006d",
+    "471b8b585d81854e",
+    "4728f68c1100bc21",
+    "49130db2451fc4b0",
+    "51eb508670a78119",
+    "54abc4428350b2f9",
+    "65eaac5840d2ec5a",
+    "69d54ddd6b2a9a47",
+    "6c3737412a115811",
+    "7e3bb3e1790fb657",
+    "803ccc70870a5faa",
+    "81e418c26cb33711",
+    "883cd991968ea5ff",
+    "884e613a958e0c75",
+    "8bff064ba04e17b5",
+    "8e3184d7cb630621",
+    "902b112efd45740e",
+    "990f5496593f29f6",
+    "9f76db3e24a08a94",
+    "a156f7f73ebedf12",
+    "ab9c9926089c0f62",
+    "adfa9b1b45ea3331",
+    "af3c30bdd87ee57a",
+    "bc8c10fa9c344eb8",
+    "d1aaa2d7d35fbc77",
+    "d1b121e19fd63830",
+    "d7c83adf259aa2e3",
+    "e9dc45d4b1f003d3",
+    "ed41f51e95f2610a",
+    "ed6581e932e8a6aa",
+    "f3e9bcc47e0e82dd",
+    "f9caf0289f7f9794"
+  ],
+  "limited_articles": 40,
+  "variants": 72,
+  "augmented_parent_count": 37,
+  "augmentation_calls_this_session": 521,
+  "generation_seconds_this_session": 152.53434278699933,
+  "generation_calls": 1861,
+  "generation_seconds": 563.9317484529747,
+  "generation_input_tokens": 458902,
+  "generation_output_tokens": 39622,
+  "originals_sha256": "f13a680867839060a9457bd014d919ac1413a6b7a53eb285a592d89f12d84368",
+  "variants_sha256": "71cf2fff30e5ee791d00df427e0e38d2dc6e81dffbd9ae3898b3133644eccb6e",
+  "audit": {
+    "article_overlap": {
+      "train/validation": 0,
+      "train/test": 0,
+      "validation/test": 0
+    },
+    "answer_containment": true,
+    "train_only_variants": true,
+    "originals": 280,
+    "human_reviewed": 0,
+    "limitations": [
+      "Exact title matching does not detect all redirects or near-duplicates.",
+      "Answer-span containment does not verify question semantics."
+    ]
+  },
+  "label_origin": "All original QA labels and variants were generated locally; no human annotation is claimed.",
+  "verification": "Automatic exact answer containment and independent round-trip consistency; semantic correctness is not guaranteed."
+}

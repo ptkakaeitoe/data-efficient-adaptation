@@ -1,0 +1,95 @@
+{
+  "scope": "Posthoc string-containment diagnostic, not semantic correctness or a replacement primary metric. It can count an answer embedded in a contradiction or irrelevant response.",
+  "runs": [
+    {
+      "id": "exp-6996d73ccece-augmentation-17",
+      "condition": "augmentation",
+      "seed": 17,
+      "n": 80,
+      "reference_token_sequence_present": 0.525,
+      "exact_match": 0.475,
+      "mean_output_words": 2.0375
+    },
+    {
+      "id": "exp-6996d73ccece-augmentation-42",
+      "condition": "augmentation",
+      "seed": 42,
+      "n": 80,
+      "reference_token_sequence_present": 0.5375,
+      "exact_match": 0.4875,
+      "mean_output_words": 1.7375
+    },
+    {
+      "id": "exp-6996d73ccece-augmentation-2026",
+      "condition": "augmentation",
+      "seed": 2026,
+      "n": 80,
+      "reference_token_sequence_present": 0.5375,
+      "exact_match": 0.5,
+      "mean_output_words": 1.8625
+    },
+    {
+      "id": "exp-6996d73ccece-full_data-42",
+      "condition": "full_data",
+      "seed": 42,
+      "n": 80,
+      "reference_token_sequence_present": 0.675,
+      "exact_match": 0.6,
+      "mean_output_words": 2.1
+    },
+    {
+      "id": "exp-6996d73ccece-repetition-2026",
+      "condition": "repetition",
+      "seed": 2026,
+      "n": 80,
+      "reference_token_sequence_present": 0.4875,
+      "exact_match": 0.45,
+      "mean_output_words": 1.675
+    },
+    {
+      "id": "exp-6996d73ccece-full_data-17",
+      "condition": "full_data",
+      "seed": 17,
+      "n": 80,
+      "reference_token_sequence_present": 0.7,
+      "exact_match": 0.6125,
+      "mean_output_words": 2.375
+    },
+    {
+      "id": "exp-6996d73ccece-repetition-42",
+      "condition": "repetition",
+      "seed": 42,
+      "n": 80,
+      "reference_token_sequence_present": 0.675,
+      "exact_match": 0.625,
+      "mean_output_words": 1.8
+    },
+    {
+      "id": "exp-6996d73ccece-repetition-17",
+      "condition": "repetition",
+      "seed": 17,
+      "n": 80,
+      "reference_token_sequence_present": 0.6,
+      "exact_match": 0.55,
+      "mean_output_words": 2.075
+    },
+    {
+      "id": "exp-6996d73ccece-full_data-2026",
+      "condition": "full_data",
+      "seed": 2026,
+      "n": 80,
+      "reference_token_sequence_present": 0.6875,
+      "exact_match": 0.625,
+      "mean_output_words": 2.2375
+    },
+    {
+      "id": "exp-6996d73ccece-baseline-0",
+      "condition": "baseline",
+      "seed": 0,
+      "n": 80,
+      "reference_token_sequence_present": 0.7375,
+      "exact_match": 0.0,
+      "mean_output_words": 13.9375
+    }
+  ]
+}

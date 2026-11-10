@@ -45,7 +45,10 @@ printed by the preceding command. A prepared article corpus is required.
 condition order across seeds, retains an execution plan, skips completed runs,
 and stops on failure. Logs are saved under each run's `execution.log` in
 `artifacts/research/runs/`. Do not launch app GPU work while a CLI experiment is
-running: the app job list tracks app-launched jobs only, not CLI processes.
+running: a shared process lock rejects overlapping model operations from the app
+and CLI (including original-studio training/inference). The app job list still
+tracks app-launched jobs only, not CLI processes. The suite releases the lock
+between isolated runs, so avoid starting unrelated work until the suite ends.
 Completed CLI artifacts still appear in the research dataset/result views.
 
 Datasets, protocols, adapters, metrics, and predictions live in
@@ -65,18 +68,21 @@ present pilot scores or incomplete runs as final main-experiment findings.
 
 ### Verification checkpoint (2026-11-10)
 
-- Python regression suite: **41 passed**, including isolated API search,
-  pagination, pilot separation, and exact-match/F1 export checks.
+- Python regression suite: **47 passed**, including isolated API search,
+  pagination, pilot separation, exact-match/F1 exports, and cross-process model
+  operation exclusion.
 - Frontend TypeScript check and Next.js 16.4.6 production build: passed for `/`
   and `/legacy`.
 - Live frontend/API proxy: HTTP 200 for both app routes, research state,
-  literature, limited-data pagination, empty search results, and pilot CSV.
+  literature, limited-data pagination, empty search results, and main JSON/CSV
+  exports (10 completed runs). A held model lock returned HTTP 409 from the
+  answer endpoint without starting a job.
 - Native Chrome displayed the experiment screen and registered pilot correctly.
   Full interactive browser QA is **not complete**: native navigation became
   unavailable (`noWindowsAvailable`). Loading races and repeated-submit guards
   were code-reviewed and typechecked, not confirmed through a full browser flow.
-- Backend source changes require a safe backend restart after active work ends;
-  verification did not interrupt the existing services or launch model jobs.
+- Backend was safely restarted after confirming all app/CLI jobs were idle;
+  the original frontend remained running. Verification launched no model jobs.
 
 The sections below describe startup and the original `/legacy` workflow.
 

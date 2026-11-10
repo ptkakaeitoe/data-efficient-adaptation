@@ -35,7 +35,7 @@ def test_export_primary_em_and_secondary_f1(client, monkeypatch, tmp_path):
         folder = tmp_path / condition
         folder.mkdir()
         run = dict(id=condition, protocol_id='exp-example', condition=condition,
-                   status='completed', stage='main', seed=17, test={'exact_match':em,'token_f1':f1})
+                   status='completed', stage='main', seed=17, supervised_tokens=123, training_peak_memory_gb=.456, test={'exact_match':em,'token_f1':f1})
         (folder / 'run.json').write_text(json.dumps(run))
         (folder / 'test_predictions.json').write_text(json.dumps([dict(id='q1',seed=17,exact_match=em,token_f1=f1)]))
     data = client.get('/api/research/protocols/exp-example/export').json()
@@ -46,6 +46,10 @@ def test_export_primary_em_and_secondary_f1(client, monkeypatch, tmp_path):
     csv = client.get('/api/research/protocols/exp-example/export?format=csv')
     assert csv.status_code == 200 and 'text/csv' in csv.headers['content-type']
     assert 'exact_match,token_f1' in csv.text
+    import csv as csv_module
+    rows = list(csv_module.DictReader(csv.text.splitlines()))
+    assert rows[0]['supervised_tokens'] == '123'
+    assert rows[0]['training_peak_memory_gb'] == '0.456'
 
 
 def test_pilot_export_never_claims_test_comparison(client, monkeypatch, tmp_path):

@@ -3,6 +3,7 @@ import json
 import sys
 import time
 import traceback
+from contextlib import nullcontext
 from collections import Counter
 from dataclasses import asdict
 
@@ -86,14 +87,16 @@ def main():
         return
     try:
         store.update(identifier, status="running", message="Starting worker")
-        if job["kind"] == "research":
-            from backend.research.worker import execute
-            result = execute(job)
-        elif job["kind"] == "scrape":
-            result = scrape(job)
-        else:
-            from backend.engine import generate, train
-            result = train(job) if job["kind"] == "train" else generate(job)
+        from backend.research.operation_lock import model_operation
+        with model_operation() if job["kind"] in {"research", "train", "generate"} else nullcontext():
+            if job["kind"] == "research":
+                from backend.research.worker import execute
+                result = execute(job)
+            elif job["kind"] == "scrape":
+                result = scrape(job)
+            else:
+                from backend.engine import generate, train
+                result = train(job) if job["kind"] == "train" else generate(job)
         if store.get(identifier)["cancel_requested"]:
             store.update(identifier, status="cancelled", message="Cancelled")
         else:

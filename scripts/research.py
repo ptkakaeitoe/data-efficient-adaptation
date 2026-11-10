@@ -2,6 +2,7 @@
 import argparse
 import json
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -26,6 +27,16 @@ def main():
     p.add_argument('--condition', choices=['baseline', 'repetition', 'augmentation', 'full_data', 'all'], default='all')
     p.add_argument('--seed', type=int)
     args = parser.parse_args()
+    from backend.research.operation_lock import model_operation, OperationBusyError
+    try:
+        with model_operation() if args.command in {'prepare', 'run'} else nullcontext():
+            result = execute(args)
+    except OperationBusyError as exc:
+        parser.exit(2, f"{exc}\n")
+    print(json.dumps(result, indent=2), flush=True)
+
+
+def execute(args):
     if args.command == 'prepare':
         from backend.research.data import prepare_dataset
         result = prepare_dataset({'dataset_id': args.dataset, 'train_articles': args.train,
@@ -44,7 +55,7 @@ def main():
             seeds = [0] if condition == 'baseline' else ([args.seed] if args.seed is not None else protocol['config']['seeds'])
             for seed in seeds:
                 result.append(run_condition(args.protocol, condition, seed))
-    print(json.dumps(result, indent=2), flush=True)
+    return result
 
 
 if __name__ == '__main__':

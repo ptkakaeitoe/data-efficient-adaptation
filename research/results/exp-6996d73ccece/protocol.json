@@ -1,0 +1,55 @@
+{
+  "id": "exp-6996d73ccece",
+  "registered_at": "2026-11-10T16:34:34.612515+00:00",
+  "config": {
+    "dataset_id": "qa-e873f9a0a191",
+    "name": "Myanmar augmentation comparison",
+    "token_budget": 262144,
+    "block_size": 512,
+    "batch_size": 2,
+    "rank": 8,
+    "learning_rate": 0.0001,
+    "seeds": [
+      17,
+      42,
+      2026
+    ],
+    "stage": "main",
+    "schema_version": 2,
+    "student": {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "path": "/Users/ptk/Downloads/first_ml_model/artifacts/base_models/SmolLM2-135M-Instruct",
+      "license": "apache-2.0",
+      "downloaded_at": "2026-11-10T15:57:01.174490+00:00"
+    },
+    "originals_sha256": "f13a680867839060a9457bd014d919ac1413a6b7a53eb285a592d89f12d84368",
+    "variants_sha256": "71cf2fff30e5ee791d00df427e0e38d2dc6e81dffbd9ae3898b3133644eccb6e",
+    "conditions": [
+      "repetition",
+      "augmentation",
+      "full_data"
+    ],
+    "augmentation_original_probability": 0.5,
+    "method": "LoRA q_proj/v_proj in every transformer block; scale 16; dropout 0",
+    "optimizer": "AdamW, weight_decay=0.01; linear 10% warmup then cosine decay to 10% initial LR",
+    "primary_metric": "Normalized exact match on extractive reading comprehension",
+    "secondary_metric": "Macro token F1, answer-only NLL/perplexity, runtime and peak MLX allocated memory",
+    "checkpoint_rule": "Final fixed-budget adapter without early stopping. Pilot evaluates validation after training; main evaluates test after training.",
+    "token_budget_scope": "All processed input tokens, including prompts. Answer-supervised tokens may differ and are reported separately.",
+    "packing": "Concatenated examples in fixed 512-token blocks; cross-example attention and block-boundary truncation are not masked.",
+    "label_validation": "Exact span and a separate pass of the SAME teacher model; not independent-model or human verification.",
+    "runtime_source_sha256": {
+      "runner.py": "6f5d031812f3435456489fdbe6b4b317c4ca84b0dcc7d98e074ecef743a3978f",
+      "metrics.py": "8a62584493390308aed679ef66977d9f6d451c5e7731730e990f531663a9c74c",
+      "common.py": "ec73edbf15bb9eed858ef1b0b61004fc322be1baeacc062e6a1998907863fbb9"
+    },
+    "generation": {
+      "temperature": 0,
+      "max_new_tokens": 32
+    },
+    "evaluation": "Pilot uses validation only. Main uses a sealed test set after hyperparameters are frozen.",
+    "data_origin": "All original QA labels and variants were generated locally; no human annotation is claimed."
+  },
+  "config_sha256": "6996d73ccece8db46ed6bb23d0e59c8d7020aca1227e4b2c6377940cb91903c1"
+}

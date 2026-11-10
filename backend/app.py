@@ -84,6 +84,15 @@ app.add_middleware(CORSMiddleware,
 
 
 def launch(kind, name, config):
+    # Preflight gives immediate feedback; the worker acquires again atomically
+    # before loading a model, closing the race with concurrently starting CLI work.
+    if kind in {'research', 'train', 'generate'}:
+        from backend.research.operation_lock import model_operation, OperationBusyError
+        try:
+            with model_operation():
+                pass
+        except OperationBusyError as exc:
+            raise HTTPException(409, str(exc)) from exc
     reconcile()
     try:
         job = store.create(kind, name, config)
