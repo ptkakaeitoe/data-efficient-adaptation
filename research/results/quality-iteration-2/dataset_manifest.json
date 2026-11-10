@@ -1,0 +1,1130 @@
+{
+  "id": "qa-1144f4755f12",
+  "name": "Myanmar reading comprehension",
+  "created_at": "2026-11-10T17:02:31.378931+00:00",
+  "specification": {
+    "data_schema": "new_fact_augmentation_v1",
+    "quality_iteration": 2,
+    "parent_dataset": "qa-36f72080802d",
+    "base_dataset": "qa-e873f9a0a191",
+    "teacher": {
+      "repository": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+      "revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+      "path": "/Users/ptk/Downloads/first_ml_model/artifacts/base_models/Qwen2.5-1.5B-Instruct-4bit",
+      "license": "apache-2.0",
+      "downloaded_at": "2026-11-10T15:58:49.024732+00:00"
+    },
+    "algorithm": "Exact regex spans: four-digit dates 1000-2099; 2-5 title-case/acronym words; single title-case/acronym words excluding fixed stopwords. Exclude normalized answer overlap in either substring direction with original or accepted answers; remove duplicate normalized spans. Rank dates, multiword names, single names, each by SHA256(seed17,parent_id,span). At most4 distinct anchors per parent, stop at2 total variants. Regex names are heuristic candidates, not asserted named entities; blind source-answer verification still required.",
+    "anchors": {
+      "0328af806bfd65f5": [
+        {
+          "answer": "2001",
+          "kind": 0,
+          "start": 70,
+          "end": 74
+        },
+        {
+          "answer": "Joshua Van Bawi Thawng",
+          "kind": 1,
+          "start": 0,
+          "end": 22
+        },
+        {
+          "answer": "Ultimate Fighting Championship",
+          "kind": 1,
+          "start": 189,
+          "end": 219
+        },
+        {
+          "answer": "UFC Flyweight Champion",
+          "kind": 1,
+          "start": 251,
+          "end": 273
+        }
+      ],
+      "0754c5dbe261f561": [
+        {
+          "answer": "2015",
+          "kind": 0,
+          "start": 80,
+          "end": 84
+        },
+        {
+          "answer": "2012",
+          "kind": 0,
+          "start": 3,
+          "end": 7
+        },
+        {
+          "answer": "Win Win",
+          "kind": 1,
+          "start": 359,
+          "end": 366
+        },
+        {
+          "answer": "Woman Entrepreneur Award",
+          "kind": 1,
+          "start": 271,
+          "end": 295
+        }
+      ],
+      "0f8f2a1f5d9c4803": [
+        {
+          "answer": "1990",
+          "kind": 0,
+          "start": 369,
+          "end": 373
+        },
+        {
+          "answer": "2012",
+          "kind": 0,
+          "start": 448,
+          "end": 452
+        },
+        {
+          "answer": "Sein Win",
+          "kind": 1,
+          "start": 380,
+          "end": 388
+        },
+        {
+          "answer": "The National Coalition Government",
+          "kind": 1,
+          "start": 0,
+          "end": 33
+        }
+      ],
+      "142b72d99a7f1dc2": [
+        {
+          "answer": "Irrawaddy Delta",
+          "kind": 1,
+          "start": 325,
+          "end": 340
+        },
+        {
+          "answer": "Delta",
+          "kind": 2,
+          "start": 335,
+          "end": 340
+        },
+        {
+          "answer": "Irrawaddy",
+          "kind": 2,
+          "start": 325,
+          "end": 334
+        },
+        {
+          "answer": "Burmese",
+          "kind": 2,
+          "start": 16,
+          "end": 23
+        }
+      ],
+      "1c669f5d81389174": [
+        {
+          "answer": "1832",
+          "kind": 0,
+          "start": 271,
+          "end": 275
+        },
+        {
+          "answer": "Htaw Lay",
+          "kind": 1,
+          "start": 386,
+          "end": 394
+        },
+        {
+          "answer": "Maung Khine",
+          "kind": 1,
+          "start": 73,
+          "end": 84
+        },
+        {
+          "answer": "Second Anglo-Burmese War",
+          "kind": 1,
+          "start": 342,
+          "end": 366
+        }
+      ],
+      "23947c57e62bb34a": [
+        {
+          "answer": "2004",
+          "kind": 0,
+          "start": 229,
+          "end": 233
+        },
+        {
+          "answer": "2000",
+          "kind": 0,
+          "start": 38,
+          "end": 42
+        },
+        {
+          "answer": "The Myanmar Times",
+          "kind": 1,
+          "start": 0,
+          "end": 17
+        },
+        {
+          "answer": "Sonny Swe",
+          "kind": 1,
+          "start": 84,
+          "end": 93
+        }
+      ],
+      "27a9fb14e9b148ec": [
+        {
+          "answer": "2008",
+          "kind": 0,
+          "start": 498,
+          "end": 502
+        },
+        {
+          "answer": "2024",
+          "kind": 0,
+          "start": 231,
+          "end": 235
+        },
+        {
+          "answer": "The Union",
+          "kind": 1,
+          "start": 84,
+          "end": 93
+        },
+        {
+          "answer": "Shan",
+          "kind": 2,
+          "start": 376,
+          "end": 380
+        }
+      ],
+      "3bfc7a0f6dd025f7": [
+        {
+          "answer": "1752",
+          "kind": 0,
+          "start": 306,
+          "end": 310
+        },
+        {
+          "answer": "2021",
+          "kind": 0,
+          "start": 446,
+          "end": 450
+        },
+        {
+          "answer": "1760",
+          "kind": 0,
+          "start": 434,
+          "end": 438
+        },
+        {
+          "answer": "Konbaung Dynasty",
+          "kind": 1,
+          "start": 254,
+          "end": 270
+        }
+      ],
+      "3c6acfc19567006d": [
+        {
+          "answer": "Thai",
+          "kind": 2,
+          "start": 335,
+          "end": 339
+        }
+      ],
+      "471b8b585d81854e": [
+        {
+          "answer": "2023",
+          "kind": 0,
+          "start": 186,
+          "end": 190
+        },
+        {
+          "answer": "2024",
+          "kind": 0,
+          "start": 272,
+          "end": 276
+        },
+        {
+          "answer": "Shan State",
+          "kind": 1,
+          "start": 79,
+          "end": 89
+        },
+        {
+          "answer": "Lashio Railway",
+          "kind": 1,
+          "start": 164,
+          "end": 178
+        }
+      ],
+      "4728f68c1100bc21": [
+        {
+          "answer": "First Kingdom",
+          "kind": 1,
+          "start": 241,
+          "end": 254
+        },
+        {
+          "answer": "Nyaungyan",
+          "kind": 2,
+          "start": 289,
+          "end": 298
+        },
+        {
+          "answer": "Burmese",
+          "kind": 2,
+          "start": 10,
+          "end": 17
+        },
+        {
+          "answer": "First",
+          "kind": 2,
+          "start": 241,
+          "end": 246
+        }
+      ],
+      "49130db2451fc4b0": [
+        {
+          "answer": "Sri Lanka",
+          "kind": 1,
+          "start": 171,
+          "end": 180
+        },
+        {
+          "answer": "Martin Vahl",
+          "kind": 1,
+          "start": 409,
+          "end": 420
+        },
+        {
+          "answer": "Martin",
+          "kind": 2,
+          "start": 409,
+          "end": 415
+        },
+        {
+          "answer": "Lanka",
+          "kind": 2,
+          "start": 175,
+          "end": 180
+        }
+      ],
+      "51eb508670a78119": [
+        {
+          "answer": "1956",
+          "kind": 0,
+          "start": 187,
+          "end": 191
+        },
+        {
+          "answer": "1954",
+          "kind": 0,
+          "start": 178,
+          "end": 182
+        },
+        {
+          "answer": "New Delhi",
+          "kind": 1,
+          "start": 326,
+          "end": 335
+        },
+        {
+          "answer": "Sixth Buddhist Synod",
+          "kind": 1,
+          "start": 133,
+          "end": 153
+        }
+      ],
+      "54abc4428350b2f9": [
+        {
+          "answer": "Maing Kaing",
+          "kind": 1,
+          "start": 430,
+          "end": 441
+        },
+        {
+          "answer": "Mandalay Palace",
+          "kind": 1,
+          "start": 297,
+          "end": 312
+        },
+        {
+          "answer": "Thiri Thuriya Yazawadi",
+          "kind": 1,
+          "start": 0,
+          "end": 22
+        },
+        {
+          "answer": "Meikhtila Supaya Galay",
+          "kind": 1,
+          "start": 145,
+          "end": 167
+        }
+      ],
+      "65eaac5840d2ec5a": [
+        {
+          "answer": "2010",
+          "kind": 0,
+          "start": 165,
+          "end": 169
+        },
+        {
+          "answer": "2011",
+          "kind": 0,
+          "start": 300,
+          "end": 304
+        },
+        {
+          "answer": "Defence Services Academy",
+          "kind": 1,
+          "start": 377,
+          "end": 401
+        },
+        {
+          "answer": "Tin Aye",
+          "kind": 1,
+          "start": 0,
+          "end": 7
+        }
+      ],
+      "69d54ddd6b2a9a47": [
+        {
+          "answer": "Southeast Asia",
+          "kind": 1,
+          "start": 221,
+          "end": 235
+        },
+        {
+          "answer": "Northern Thai",
+          "kind": 1,
+          "start": 120,
+          "end": 133
+        },
+        {
+          "answer": "Kmhmu",
+          "kind": 2,
+          "start": 435,
+          "end": 440
+        },
+        {
+          "answer": "Thai",
+          "kind": 2,
+          "start": 99,
+          "end": 103
+        }
+      ],
+      "6c3737412a115811": [
+        {
+          "answer": "1883",
+          "kind": 0,
+          "start": 440,
+          "end": 444
+        },
+        {
+          "answer": "1879",
+          "kind": 0,
+          "start": 281,
+          "end": 285
+        },
+        {
+          "answer": "Crown Prince Kanaung Mintha",
+          "kind": 1,
+          "start": 177,
+          "end": 204
+        },
+        {
+          "answer": "King Thibaw",
+          "kind": 1,
+          "start": 222,
+          "end": 233
+        }
+      ],
+      "7e3bb3e1790fb657": [
+        {
+          "answer": "1974",
+          "kind": 0,
+          "start": 447,
+          "end": 451
+        },
+        {
+          "answer": "The British",
+          "kind": 1,
+          "start": 226,
+          "end": 237
+        },
+        {
+          "answer": "Chin Baptist Convention",
+          "kind": 1,
+          "start": 606,
+          "end": 629
+        },
+        {
+          "answer": "Chin State",
+          "kind": 1,
+          "start": 355,
+          "end": 365
+        }
+      ],
+      "803ccc70870a5faa": [
+        {
+          "answer": "1948",
+          "kind": 0,
+          "start": 547,
+          "end": 551
+        },
+        {
+          "answer": "When Burma",
+          "kind": 1,
+          "start": 500,
+          "end": 510
+        },
+        {
+          "answer": "Burma",
+          "kind": 2,
+          "start": 505,
+          "end": 510
+        },
+        {
+          "answer": "Aracan",
+          "kind": 2,
+          "start": 130,
+          "end": 136
+        }
+      ],
+      "81e418c26cb33711": [
+        {
+          "answer": "1942",
+          "kind": 0,
+          "start": 447,
+          "end": 451
+        },
+        {
+          "answer": "1938",
+          "kind": 0,
+          "start": 234,
+          "end": 238
+        },
+        {
+          "answer": "1937",
+          "kind": 0,
+          "start": 229,
+          "end": 233
+        },
+        {
+          "answer": "1945",
+          "kind": 0,
+          "start": 519,
+          "end": 523
+        }
+      ],
+      "883cd991968ea5ff": [
+        {
+          "answer": "2006",
+          "kind": 0,
+          "start": 184,
+          "end": 188
+        },
+        {
+          "answer": "Kachin State",
+          "kind": 1,
+          "start": 136,
+          "end": 148
+        },
+        {
+          "answer": "Hkakabo Razi",
+          "kind": 1,
+          "start": 311,
+          "end": 323
+        },
+        {
+          "answer": "Naun Mong",
+          "kind": 1,
+          "start": 60,
+          "end": 69
+        }
+      ],
+      "884e613a958e0c75": [
+        {
+          "answer": "Siam Paragon",
+          "kind": 1,
+          "start": 65,
+          "end": 77
+        },
+        {
+          "answer": "Burmese",
+          "kind": 2,
+          "start": 347,
+          "end": 354
+        },
+        {
+          "answer": "Chinese",
+          "kind": 2,
+          "start": 368,
+          "end": 375
+        },
+        {
+          "answer": "Paragon",
+          "kind": 2,
+          "start": 70,
+          "end": 77
+        }
+      ],
+      "8bff064ba04e17b5": [
+        {
+          "answer": "2023",
+          "kind": 0,
+          "start": 92,
+          "end": 96
+        },
+        {
+          "answer": "Chin State",
+          "kind": 1,
+          "start": 258,
+          "end": 268
+        },
+        {
+          "answer": "Chin National Front",
+          "kind": 1,
+          "start": 104,
+          "end": 123
+        },
+        {
+          "answer": "National",
+          "kind": 2,
+          "start": 109,
+          "end": 117
+        }
+      ],
+      "8e3184d7cb630621": [
+        {
+          "answer": "1943",
+          "kind": 0,
+          "start": 55,
+          "end": 59
+        },
+        {
+          "answer": "1955",
+          "kind": 0,
+          "start": 118,
+          "end": 122
+        },
+        {
+          "answer": "Ba Maw",
+          "kind": 1,
+          "start": 0,
+          "end": 6
+        },
+        {
+          "answer": "Bandung Conference",
+          "kind": 1,
+          "start": 123,
+          "end": 141
+        }
+      ],
+      "902b112efd45740e": [
+        {
+          "answer": "1826",
+          "kind": 0,
+          "start": 465,
+          "end": 469
+        },
+        {
+          "answer": "1825",
+          "kind": 0,
+          "start": 254,
+          "end": 258
+        },
+        {
+          "answer": "King Bagyidaw",
+          "kind": 1,
+          "start": 106,
+          "end": 119
+        },
+        {
+          "answer": "First Anglo-Burmese War",
+          "kind": 1,
+          "start": 148,
+          "end": 171
+        }
+      ],
+      "990f5496593f29f6": [
+        {
+          "answer": "1976",
+          "kind": 0,
+          "start": 44,
+          "end": 48
+        },
+        {
+          "answer": "Sense Creation",
+          "kind": 1,
+          "start": 492,
+          "end": 506
+        },
+        {
+          "answer": "San Ko Ko Tint San",
+          "kind": 1,
+          "start": 457,
+          "end": 475
+        },
+        {
+          "answer": "Yangon ACE Group",
+          "kind": 1,
+          "start": 355,
+          "end": 371
+        }
+      ],
+      "9f76db3e24a08a94": [
+        {
+          "answer": "2021",
+          "kind": 0,
+          "start": 261,
+          "end": 265
+        },
+        {
+          "answer": "The KNDF",
+          "kind": 1,
+          "start": 287,
+          "end": 295
+        },
+        {
+          "answer": "Karenni Army",
+          "kind": 1,
+          "start": 374,
+          "end": 386
+        },
+        {
+          "answer": "Light Infantry Division",
+          "kind": 1,
+          "start": 560,
+          "end": 583
+        }
+      ],
+      "a156f7f73ebedf12": [
+        {
+          "answer": "1977",
+          "kind": 0,
+          "start": 320,
+          "end": 324
+        },
+        {
+          "answer": "1911",
+          "kind": 0,
+          "start": 315,
+          "end": 319
+        },
+        {
+          "answer": "1962",
+          "kind": 0,
+          "start": 412,
+          "end": 416
+        },
+        {
+          "answer": "1960",
+          "kind": 0,
+          "start": 572,
+          "end": 576
+        }
+      ],
+      "ab9c9926089c0f62": [
+        {
+          "answer": "1989",
+          "kind": 0,
+          "start": 120,
+          "end": 124
+        },
+        {
+          "answer": "Mainland Southeast Asia",
+          "kind": 1,
+          "start": 206,
+          "end": 229
+        },
+        {
+          "answer": "Andaman Sea",
+          "kind": 1,
+          "start": 406,
+          "end": 417
+        },
+        {
+          "answer": "Southeast Asia",
+          "kind": 1,
+          "start": 153,
+          "end": 167
+        }
+      ],
+      "adfa9b1b45ea3331": [
+        {
+          "answer": "1964",
+          "kind": 0,
+          "start": 66,
+          "end": 70
+        },
+        {
+          "answer": "Attorney-General",
+          "kind": 1,
+          "start": 371,
+          "end": 387
+        },
+        {
+          "answer": "Thidar Oo",
+          "kind": 1,
+          "start": 38,
+          "end": 47
+        },
+        {
+          "answer": "Union Attorney-General",
+          "kind": 1,
+          "start": 137,
+          "end": 159
+        }
+      ],
+      "af3c30bdd87ee57a": [
+        {
+          "answer": "1932",
+          "kind": 0,
+          "start": 240,
+          "end": 244
+        },
+        {
+          "answer": "1873",
+          "kind": 0,
+          "start": 235,
+          "end": 239
+        },
+        {
+          "answer": "Royal Horticultural Society",
+          "kind": 1,
+          "start": 318,
+          "end": 345
+        },
+        {
+          "answer": "Garden Merit",
+          "kind": 1,
+          "start": 358,
+          "end": 370
+        }
+      ],
+      "bc8c10fa9c344eb8": [
+        {
+          "answer": "Inle Lake",
+          "kind": 1,
+          "start": 178,
+          "end": 187
+        },
+        {
+          "answer": "Taung Yo",
+          "kind": 1,
+          "start": 499,
+          "end": 507
+        },
+        {
+          "answer": "Inle",
+          "kind": 2,
+          "start": 75,
+          "end": 79
+        },
+        {
+          "answer": "Pindaya",
+          "kind": 2,
+          "start": 192,
+          "end": 199
+        }
+      ],
+      "d1aaa2d7d35fbc77": [
+        {
+          "answer": "Most Glorious Order",
+          "kind": 1,
+          "start": 125,
+          "end": 144
+        },
+        {
+          "answer": "Most",
+          "kind": 2,
+          "start": 125,
+          "end": 129
+        },
+        {
+          "answer": "Truth",
+          "kind": 2,
+          "start": 148,
+          "end": 153
+        },
+        {
+          "answer": "Glorious",
+          "kind": 2,
+          "start": 130,
+          "end": 138
+        }
+      ],
+      "d1b121e19fd63830": [
+        {
+          "answer": "As Minsontaung Wildlife Sanctuary",
+          "kind": 1,
+          "start": 0,
+          "end": 33
+        },
+        {
+          "answer": "Arakan Mountains",
+          "kind": 1,
+          "start": 71,
+          "end": 87
+        },
+        {
+          "answer": "Minsontaung",
+          "kind": 2,
+          "start": 3,
+          "end": 14
+        },
+        {
+          "answer": "Burmese",
+          "kind": 2,
+          "start": 334,
+          "end": 341
+        }
+      ],
+      "d7c83adf259aa2e3": [
+        {
+          "answer": "Sichuan",
+          "kind": 2,
+          "start": 479,
+          "end": 486
+        },
+        {
+          "answer": "Dodecadenia",
+          "kind": 2,
+          "start": 0,
+          "end": 11
+        },
+        {
+          "answer": "Nepal",
+          "kind": 2,
+          "start": 548,
+          "end": 553
+        },
+        {
+          "answer": "Yunnan",
+          "kind": 2,
+          "start": 495,
+          "end": 501
+        }
+      ],
+      "e9dc45d4b1f003d3": [
+        {
+          "answer": "1962",
+          "kind": 0,
+          "start": 77,
+          "end": 81
+        },
+        {
+          "answer": "Judge Advocate General",
+          "kind": 1,
+          "start": 313,
+          "end": 335
+        },
+        {
+          "answer": "Peace Negotiation Committee",
+          "kind": 1,
+          "start": 377,
+          "end": 404
+        },
+        {
+          "answer": "Aung Lin Dwe",
+          "kind": 1,
+          "start": 0,
+          "end": 12
+        }
+      ],
+      "ed41f51e95f2610a": [
+        {
+          "answer": "1940",
+          "kind": 0,
+          "start": 354,
+          "end": 358
+        },
+        {
+          "answer": "2010",
+          "kind": 0,
+          "start": 485,
+          "end": 489
+        },
+        {
+          "answer": "Tin Moe",
+          "kind": 1,
+          "start": 207,
+          "end": 214
+        },
+        {
+          "answer": "Pyithu Hluttaw",
+          "kind": 1,
+          "start": 417,
+          "end": 431
+        }
+      ],
+      "ed6581e932e8a6aa": [
+        {
+          "answer": "Offensive",
+          "kind": 2,
+          "start": 544,
+          "end": 553
+        },
+        {
+          "answer": "Asian",
+          "kind": 2,
+          "start": 13,
+          "end": 18
+        },
+        {
+          "answer": "Bando",
+          "kind": 2,
+          "start": 313,
+          "end": 318
+        }
+      ],
+      "f3e9bcc47e0e82dd": [
+        {
+          "answer": "Northeast India",
+          "kind": 1,
+          "start": 352,
+          "end": 367
+        },
+        {
+          "answer": "Nagalim",
+          "kind": 2,
+          "start": 254,
+          "end": 261
+        },
+        {
+          "answer": "India",
+          "kind": 2,
+          "start": 128,
+          "end": 133
+        },
+        {
+          "answer": "Pakistan",
+          "kind": 2,
+          "start": 545,
+          "end": 553
+        }
+      ],
+      "f9caf0289f7f9794": [
+        {
+          "answer": "President George",
+          "kind": 1,
+          "start": 174,
+          "end": 190
+        },
+        {
+          "answer": "United Nations General Assembly",
+          "kind": 1,
+          "start": 414,
+          "end": 445
+        },
+        {
+          "answer": "Georgian President Mikheil Saakashvili",
+          "kind": 1,
+          "start": 0,
+          "end": 38
+        },
+        {
+          "answer": "President Saakashvili",
+          "kind": 1,
+          "start": 447,
+          "end": 468
+        }
+      ]
+    },
+    "max_total_variants_per_parent": 2,
+    "max_anchor_attempts_per_parent": 4,
+    "generation_temperature": 0.4,
+    "generation_max_tokens": 80,
+    "seed": 17,
+    "generator_source_sha256": "779ca832fe17f193471e968ede93e9bf76239504c868f14b20506cceefa6a23c",
+    "inherited_variants_sha256": "5e08e86550fae6b0a6c178c7dac9b27f4b6b934d085a4b69f50ca236f0c435a7",
+    "originals_sha256": "f13a680867839060a9457bd014d919ac1413a6b7a53eb285a592d89f12d84368"
+  },
+  "counts": {
+    "train": 160,
+    "validation": 40,
+    "test": 80
+  },
+  "limited_ids": [
+    "0328af806bfd65f5",
+    "0754c5dbe261f561",
+    "0f8f2a1f5d9c4803",
+    "142b72d99a7f1dc2",
+    "1c669f5d81389174",
+    "23947c57e62bb34a",
+    "27a9fb14e9b148ec",
+    "3bfc7a0f6dd025f7",
+    "3c6acfc19567006d",
+    "471b8b585d81854e",
+    "4728f68c1100bc21",
+    "49130db2451fc4b0",
+    "51eb508670a78119",
+    "54abc4428350b2f9",
+    "65eaac5840d2ec5a",
+    "69d54ddd6b2a9a47",
+    "6c3737412a115811",
+    "7e3bb3e1790fb657",
+    "803ccc70870a5faa",
+    "81e418c26cb33711",
+    "883cd991968ea5ff",
+    "884e613a958e0c75",
+    "8bff064ba04e17b5",
+    "8e3184d7cb630621",
+    "902b112efd45740e",
+    "990f5496593f29f6",
+    "9f76db3e24a08a94",
+    "a156f7f73ebedf12",
+    "ab9c9926089c0f62",
+    "adfa9b1b45ea3331",
+    "af3c30bdd87ee57a",
+    "bc8c10fa9c344eb8",
+    "d1aaa2d7d35fbc77",
+    "d1b121e19fd63830",
+    "d7c83adf259aa2e3",
+    "e9dc45d4b1f003d3",
+    "ed41f51e95f2610a",
+    "ed6581e932e8a6aa",
+    "f3e9bcc47e0e82dd",
+    "f9caf0289f7f9794"
+  ],
+  "limited_articles": 40,
+  "variants": 62,
+  "augmented_parent_count": 35,
+  "augmentation_calls_this_session": 181,
+  "generation_seconds_this_session": 37.73874016398986,
+  "generation_calls": 362,
+  "generation_seconds": 105.00251659598871,
+  "generation_input_tokens": 93264,
+  "generation_output_tokens": 7317,
+  "originals_sha256": "f13a680867839060a9457bd014d919ac1413a6b7a53eb285a592d89f12d84368",
+  "variants_sha256": "e81a54ef044be5186edd0ab756150e82a09dd208cad54e15e4320adc6fa04f1f",
+  "audit": {
+    "same_parent_context_and_provenance": true,
+    "limited_train_only": true,
+    "new_answer_spans": true,
+    "accepted_variants": 62,
+    "augmented_parents": 35,
+    "human_reviewed": 0,
+    "semantic_guarantee": false,
+    "limitations": [
+      "Same-teacher checks are correlated, not independent human or model verification.",
+      "Different answer spans do not guarantee wholly independent facts."
+    ]
+  },
+  "label_origin": "Local same-teacher-checked silver labels, new answer facts on original training passages.",
+  "verification": "Exact source span plus blind SAME-teacher answer consistency; no human semantic guarantee.",
+  "data_schema": "new_fact_augmentation_v1",
+  "engine": "mlx_quality_v1",
+  "quality_iteration": 2,
+  "generation_strategy": "answer_anchored_fill_v2",
+  "inherited_variant_count": 18,
+  "new_variant_count": 44,
+  "iteration_generation_costs": {
+    "generation_calls": 181,
+    "generation_seconds": 37.73874016398986,
+    "generation_input_tokens": 44315,
+    "generation_output_tokens": 1961
+  }
+}

@@ -59,3 +59,22 @@ Hardware/timing are descriptive and subject to normal laptop system activity.
 Integrity: research/model_checksums.json identifies model files; the main
 protocol records runtime source hashes, and results/verification.json checks
 those hashes, all expected runs and budgets. ZIP integrity is verified at build.
+
+PRACTICAL FOLLOW-UP ITERATIONS
+The first additional-question pass is exp-4806632d2eb0 on qa-36f72080802d.
+It accepted 18 new-answer questions across 16 of the same 40 source passages.
+The second, answer-anchored fill is exp-f23a4b3ade19 on qa-1144f4755f12.
+It retained those 18 and added 44, giving 62 across 35 parents. Both compare
+repetition and augmentation at 262144 input tokens, seed 17, on the original
+40 validation questions only. Repetition scored 57.5 percent exact match; both
+augmentation attempts scored 55.0 percent. Better coverage and lower second-pass
+answer NLL do not establish a primary-score improvement. See quality-iteration
+notes and research/results for every outcome and incremental/cumulative cost.
+
+The new 160-article holdout qa-cfe914954025 was reserved before development and
+remains UNEVALUATED. Its data are included only for traceability and future
+properly frozen confirmation, not as reported evidence. The implemented
+four-strategy sampling grid was never run and has no experimental results.
+
+Final app verification: 72 Python tests, TypeScript and production build passed.
+Live API/export checks passed. Full interactive browser QA remains incomplete.

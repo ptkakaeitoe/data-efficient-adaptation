@@ -107,7 +107,7 @@ def load_records_dataset(identifier):
 def register(request: ProtocolRequest):
     manifest = translate(lambda: dataset_manifest(request.dataset_id))
     if manifest.get('data_schema') == 'new_fact_augmentation_v1':
-        raise HTTPException(422, 'New-fact datasets require the fixed validation-only quality protocol. Use scripts/research_quality.py freeze --dataset <dataset-id>, then view the registered experiment here.')
+        raise HTTPException(422, 'New-fact datasets require the fixed validation-only quality protocol. Select the existing recorded protocol, or use the matching first-pass or answer-anchored registration command in README.')
     return translate(lambda: create_protocol(request))
 
 

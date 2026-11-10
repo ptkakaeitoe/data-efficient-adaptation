@@ -68,7 +68,7 @@ present pilot scores or incomplete runs as final main-experiment findings.
 
 ### Verification checkpoint (2026-11-10)
 
-- Python regression suite: **47 passed**, including isolated API search,
+- Python regression suite: **72 passed**, including isolated API search,
   pagination, pilot separation, exact-match/F1 exports, and cross-process model
   operation exclusion.
 - Frontend TypeScript check and Next.js 16.4.6 production build: passed for `/`
@@ -81,8 +81,9 @@ present pilot scores or incomplete runs as final main-experiment findings.
   Full interactive browser QA is **not complete**: native navigation became
   unavailable (`noWindowsAvailable`). Loading races and repeated-submit guards
   were code-reviewed and typechecked, not confirmed through a full browser flow.
-- Backend was safely restarted after confirming all app/CLI jobs were idle;
-  the original frontend remained running. Verification launched no model jobs.
+- Backend was safely restarted only after confirming it owned no active jobs;
+  external command-line work and the original frontend were preserved. Final
+  tests used isolated tiny legacy CPU-training fixtures, not extra research runs.
 
 The sections below describe startup and the original `/legacy` workflow.
 
@@ -356,3 +357,23 @@ Select it under Experiments or Results to inspect its recorded runs. It does not
 add a baseline or full-data run, and its validation scores do not enter the main
 test summary. This is a practical development comparison, not a new held-out
 claim. No new test/holdout evaluation is part of this app integration.
+
+### Recorded practical results
+
+- Iteration 1 (`exp-4806632d2eb0`): 18 additional questions across 16 parents.
+- Iteration 2 (`exp-f23a4b3ade19`): answer-anchored generation retained those 18
+  and added 44, producing 62 questions across 35 parents.
+- Both single-seed validation attempts scored 55.0% exact match, below the
+  matched repetition result of 57.5%. Neither is a demonstrated improvement.
+- The separate 160-item fresh holdout was reserved but not evaluated.
+
+Select the existing protocols to inspect the preserved results. To reproduce
+registration of an answer-anchored dataset, use its matching generator module,
+not the first-pass registration command:
+
+```bash
+.venv-research/bin/python -m backend.research.quality_anchors freeze --dataset <dataset-id>
+```
+
+The four-strategy sampling/curriculum grid in `research_improve.py` was implemented
+but never launched. It is not part of the reported empirical evidence.

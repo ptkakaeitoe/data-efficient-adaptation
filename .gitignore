@@ -40,3 +40,6 @@ research/*_Evidence.zip
 
 # Generation progress logs live in the evidence archive, not source history
 research/*generation.log
+
+# Runtime console captures; structured evidence is preserved separately
+research/*.log

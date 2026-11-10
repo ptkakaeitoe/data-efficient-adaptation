@@ -1,0 +1,121 @@
+{
+  "id": "exp-f23a4b3ade19",
+  "registered_at": "2026-11-10T17:02:31.412537+00:00",
+  "config": {
+    "dataset_id": "qa-1144f4755f12",
+    "name": "Answer-anchored new-fact iteration2",
+    "token_budget": 262144,
+    "block_size": 512,
+    "batch_size": 2,
+    "rank": 8,
+    "learning_rate": 0.0001,
+    "seeds": [
+      17
+    ],
+    "stage": "pilot",
+    "schema_version": 2,
+    "student": {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "path": "/Users/ptk/Downloads/first_ml_model/artifacts/base_models/SmolLM2-135M-Instruct",
+      "license": "apache-2.0",
+      "downloaded_at": "2026-11-10T15:57:01.174490+00:00"
+    },
+    "originals_sha256": "f13a680867839060a9457bd014d919ac1413a6b7a53eb285a592d89f12d84368",
+    "variants_sha256": "e81a54ef044be5186edd0ab756150e82a09dd208cad54e15e4320adc6fa04f1f",
+    "conditions": [
+      "repetition",
+      "augmentation"
+    ],
+    "augmentation_original_probability": 0.5,
+    "method": "LoRA q_proj/v_proj in every transformer block; scale 16; dropout 0",
+    "optimizer": "AdamW, weight_decay=0.01; linear 10% warmup then cosine decay to 10% initial LR",
+    "primary_metric": "Normalized exact match on extractive reading comprehension",
+    "secondary_metric": "Macro token F1, answer-only NLL/perplexity, runtime and peak MLX allocated memory",
+    "checkpoint_rule": "Final fixed-budget adapter without early stopping. Pilot evaluates validation after training; main evaluates test after training.",
+    "token_budget_scope": "All processed input tokens, including prompts. Answer-supervised tokens may differ and are reported separately.",
+    "packing": "Concatenated examples in fixed 512-token blocks; cross-example attention and block-boundary truncation are not masked.",
+    "label_validation": "Exact span, distinct normalized answer, distinct question, same-teacher blind answer consistency.",
+    "runtime_source_sha256": {
+      "runner.py": "6f5d031812f3435456489fdbe6b4b317c4ca84b0dcc7d98e074ecef743a3978f",
+      "metrics.py": "8a62584493390308aed679ef66977d9f6d451c5e7731730e990f531663a9c74c",
+      "common.py": "ec73edbf15bb9eed858ef1b0b61004fc322be1baeacc062e6a1998907863fbb9"
+    },
+    "generation": {
+      "temperature": 0,
+      "max_new_tokens": 32
+    },
+    "evaluation": "Only original40 validation items; no original test80 or fresh holdout evaluation.",
+    "data_origin": "All original QA labels and variants were generated locally; no human annotation is claimed.",
+    "engine": "mlx_quality_v1",
+    "data_schema": "new_fact_augmentation_v1",
+    "limited_ids": [
+      "0328af806bfd65f5",
+      "0754c5dbe261f561",
+      "0f8f2a1f5d9c4803",
+      "142b72d99a7f1dc2",
+      "1c669f5d81389174",
+      "23947c57e62bb34a",
+      "27a9fb14e9b148ec",
+      "3bfc7a0f6dd025f7",
+      "3c6acfc19567006d",
+      "471b8b585d81854e",
+      "4728f68c1100bc21",
+      "49130db2451fc4b0",
+      "51eb508670a78119",
+      "54abc4428350b2f9",
+      "65eaac5840d2ec5a",
+      "69d54ddd6b2a9a47",
+      "6c3737412a115811",
+      "7e3bb3e1790fb657",
+      "803ccc70870a5faa",
+      "81e418c26cb33711",
+      "883cd991968ea5ff",
+      "884e613a958e0c75",
+      "8bff064ba04e17b5",
+      "8e3184d7cb630621",
+      "902b112efd45740e",
+      "990f5496593f29f6",
+      "9f76db3e24a08a94",
+      "a156f7f73ebedf12",
+      "ab9c9926089c0f62",
+      "adfa9b1b45ea3331",
+      "af3c30bdd87ee57a",
+      "bc8c10fa9c344eb8",
+      "d1aaa2d7d35fbc77",
+      "d1b121e19fd63830",
+      "d7c83adf259aa2e3",
+      "e9dc45d4b1f003d3",
+      "ed41f51e95f2610a",
+      "ed6581e932e8a6aa",
+      "f3e9bcc47e0e82dd",
+      "f9caf0289f7f9794"
+    ],
+    "quality_source_sha256": {
+      "backend/research/quality.py": "3d318023c656d2a217ac14c8d2a6a8a8dde2ff9ccf887106c36b1153bc57b807",
+      "backend/research/quality_runner.py": "20a45ffd1bc40e494ff937b916c9e2d35cb7341eafa6bf496dd984d59e5aecee",
+      "scripts/research_quality.py": "9e2ef7a2607d8dc44b640fc0e3da671d30d6850cbf01c13d917d1d6ac4e9b6c7",
+      "backend/research/improvement.py": "6af119bd9ed910e566a984a8a99c550f9705a7a91667a0e5b3dd3ffaaffd6481",
+      "backend/research/runner.py": "6f5d031812f3435456489fdbe6b4b317c4ca84b0dcc7d98e074ecef743a3978f",
+      "backend/research/data.py": "63ecc5507203b459739494b3858cc2106c4ae1a390e0d39d9cb9511bcbb05fba",
+      "backend/research/common.py": "ec73edbf15bb9eed858ef1b0b61004fc322be1baeacc062e6a1998907863fbb9",
+      "backend/research/metrics.py": "8a62584493390308aed679ef66977d9f6d451c5e7731730e990f531663a9c74c",
+      "backend/research/protocol.py": "660246f363261c7d9d6e07d4717a2199111f8541ecefe132c045c581507f4dae"
+    },
+    "improvement_strategy": {
+      "name": "new_fact_50",
+      "original_probability": 0.5,
+      "original_only_fraction": 0
+    },
+    "development_only": true,
+    "quality_iteration": 2,
+    "sampling": "Uniform original40 parent RNG matched across conditions; independent variant/treatment RNGs; fallback to original.",
+    "generation_strategy": "answer_anchored_fill_v2",
+    "parent_protocol_id": "exp-4806632d2eb0",
+    "generation_source_sha256": {
+      "backend/research/quality_anchors.py": "779ca832fe17f193471e968ede93e9bf76239504c868f14b20506cceefa6a23c"
+    },
+    "baseline_rule": "New repetition run, unchanged original40, seed17, exact same sampler and settings."
+  },
+  "config_sha256": "f23a4b3ade19d8e6f7c73e33cc4b5fda43b1bdc7dfe4a3bddae432ba0a4a15bb"
+}
