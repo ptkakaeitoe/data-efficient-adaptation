@@ -1,0 +1,11 @@
+{
+  "attempts": 157,
+  "accepted": 18,
+  "rejection_reasons": {
+    "Answer repeats original or accepted variant": 120,
+    "Answer is absent from source or leaked in question": 11,
+    "Answer must be a short extractive span": 2,
+    "Same-teacher blind answer disagrees": 6
+  },
+  "selection_scope": "Training-only generation, one validation seed, no test evaluation"
+}

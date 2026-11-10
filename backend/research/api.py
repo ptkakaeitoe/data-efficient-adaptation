@@ -91,8 +91,23 @@ def prepare(request: PreparationRequest):
     return launch_research('Construct source-grounded QA and paraphrases', {'task': 'prepare', **request.model_dump()})
 
 
+def dataset_manifest(identifier):
+    return read_json(checked_directory(DATASETS, identifier) / 'manifest.json')
+
+
+def load_records_dataset(identifier):
+    manifest = dataset_manifest(identifier)
+    if manifest.get('data_schema') == 'new_fact_augmentation_v1':
+        from backend.research.quality import load_dataset as load_quality
+        return load_quality(identifier)
+    return load_dataset(identifier)
+
+
 @router.post('/protocols', status_code=201)
 def register(request: ProtocolRequest):
+    manifest = translate(lambda: dataset_manifest(request.dataset_id))
+    if manifest.get('data_schema') == 'new_fact_augmentation_v1':
+        raise HTTPException(422, 'New-fact datasets require the fixed validation-only quality protocol. Use scripts/research_quality.py freeze --dataset <dataset-id>, then view the registered experiment here.')
     return translate(lambda: create_protocol(request))
 
 
@@ -105,6 +120,8 @@ class RunRequest(BaseModel):
 @router.post('/run', status_code=202)
 def run(request: RunRequest):
     protocol = translate(lambda: get_protocol(request.protocol_id))
+    if protocol['config'].get('engine') == 'mlx_quality_v1' and request.condition not in ('all', *protocol['config']['conditions']):
+        raise HTTPException(422, 'Quality iteration supports only its registered repetition and augmentation conditions')
     if request.seed is not None and request.condition != 'baseline' and request.seed not in protocol['config']['seeds']:
         raise HTTPException(422, 'Choose a registered seed')
     return launch_research(f"{protocol['config']['stage'].title()} comparison · {request.condition}", {'task': 'run', **request.model_dump()})
@@ -113,7 +130,7 @@ def run(request: RunRequest):
 @router.get('/datasets/{identifier}/records')
 def records(identifier: str, offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=100),
             split: Literal['all', 'train', 'validation', 'test', 'variants', 'limited'] = 'all', q: str = Query('', max_length=200)):
-    manifest, originals, variants = translate(lambda: load_dataset(identifier))
+    manifest, originals, variants = translate(lambda: load_records_dataset(identifier))
     rows = variants if split == 'variants' else originals
     if split == 'limited':
         rows = [r for r in rows if r['id'] in manifest['limited_ids']]

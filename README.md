@@ -334,3 +334,25 @@ causal attention, and Wikipedia provenance extraction using a mocked API.
 Wikipedia text retains its source license, CC BY-SA 4.0. Preserve article URLs,
 revision IDs, and attribution metadata when distributing corpora or derived
 materials. Project code needs its own license before distribution.
+
+## Small augmentation-quality iteration
+
+The separate `new_fact_augmentation_v1` dataset adds up to two accepted factual
+questions on each of the same 40 limited training passages. These are **additional
+source-grounded QA**, not paraphrases: answers may differ from the original but
+must be exact spans in the unchanged passage. Same-teacher blind checks are
+correlated and provide no human semantic guarantee.
+
+The app recognizes this schema in the dataset explorer and routes registered
+`mlx_quality_v1` experiments to the quality runner. The generic protocol form
+does not register these datasets. Use the fixed registration step instead:
+
+```bash
+.venv-research/bin/python scripts/research_quality.py freeze --dataset <quality-dataset-id>
+```
+
+The resulting protocol is a two-condition, seed-17, validation-only iteration.
+Select it under Experiments or Results to inspect its recorded runs. It does not
+add a baseline or full-data run, and its validation scores do not enter the main
+test summary. This is a practical development comparison, not a new held-out
+claim. No new test/holdout evaluation is part of this app integration.

@@ -1,0 +1,14 @@
+{
+  "new_holdout_rows": 160,
+  "unique_titles": 160,
+  "unique_contexts": 160,
+  "exact_overlap_with_any_original_study_article": 0,
+  "exact_context_overlap_with_any_original_study": 0,
+  "previous_corpus_splits": {
+    "train": 154,
+    "validation": 5,
+    "test": 1
+  },
+  "new_test_model_evaluations": 0,
+  "content_reviewed_for_selection": false
+}

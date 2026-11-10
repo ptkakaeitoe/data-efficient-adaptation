@@ -34,3 +34,9 @@ research/*_draft.pdf
 
 # Document build intermediates
 research/paper_work/
+
+# Delivered evidence archives (sources and results are versioned separately)
+research/*_Evidence.zip
+
+# Generation progress logs live in the evidence archive, not source history
+research/*generation.log

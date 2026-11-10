@@ -1,0 +1,28 @@
+{
+  "dataset_id": "qa-cfe914954025",
+  "created_at": "2026-11-10T16:49:31.168137+00:00",
+  "specification": {
+    "schema_version": 3,
+    "base_dataset": "qa-e873f9a0a191",
+    "target_new_test_articles": 160,
+    "selection_seed": 9052026,
+    "excluded_title_count": 408,
+    "source_hashes": {
+      "train": "fa33bf6e627ab346a24101d99cb2d58f637814f98cd62080f3d2363f9ff3bec1",
+      "validation": "073f1bcd6bd71fe6093860b5df3c49cb29d97a55460b672c72a9af0b3ab52f7c",
+      "test": "dbf66d64fbf2b51d259ff9edc3305739f456e1651abeab1fcd725abeffd4e3e8"
+    },
+    "reserved_candidates_sha256": "7b4ee6cd08f44e1471db96158d87875ac4b6cda128907ee169d8206de9fa2e6c",
+    "teacher": {
+      "repository": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+      "revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+      "path": "/Users/ptk/Downloads/first_ml_model/artifacts/base_models/Qwen2.5-1.5B-Instruct-4bit",
+      "license": "apache-2.0",
+      "downloaded_at": "2026-11-10T15:58:49.024732+00:00"
+    },
+    "policy": "Unused articles only; all earlier accepted/rejected QA titles and used URLs/contexts excluded. Selected before validation trials; never inspected for model selection."
+  },
+  "available_unused_articles": 2807,
+  "reserved_candidates": 500,
+  "selection_rule": "Fixed hash order with topic round-robin; first160 examples passing unchanged automatic checks. No student-model screening."
+}

@@ -18,7 +18,7 @@ def test_record_filters_search_and_pagination(client, monkeypatch):
     rows = [dict(id=str(i), title=f'Article {i}', question='Which city?', answer='Yangon',
                  split='train' if i < 3 else 'test') for i in range(4)]
     variants = [{**rows[0], 'id': 'v1'}]
-    monkeypatch.setattr(api, 'load_dataset', lambda _: ({'limited_ids': ['0']}, rows, variants))
+    monkeypatch.setattr(api, 'load_records_dataset', lambda _: ({'limited_ids': ['0']}, rows, variants))
     assert client.get('/api/research/datasets/qa-example/records?split=train&offset=1&limit=1').json()['items'] == [rows[1]]
     assert client.get('/api/research/datasets/qa-example/records?split=limited').json()['total'] == 1
     assert client.get('/api/research/datasets/qa-example/records?split=variants').json()['items'] == variants
@@ -63,3 +63,41 @@ def test_pilot_export_never_claims_test_comparison(client, monkeypatch, tmp_path
 def test_missing_paper_is_explicit(client, monkeypatch, tmp_path):
     monkeypatch.setattr(api, 'ROOT', tmp_path)
     assert client.get('/api/research/paper').status_code == 404
+
+
+def test_quality_records_dispatch_by_manifest(client, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    row = dict(id='new', title='Fixture', question='Which year?', answer='1948', split='train', parent_id='original')
+    monkeypatch.setattr(api, 'dataset_manifest', lambda _: {'data_schema':'new_fact_augmentation_v1'})
+    monkeypatch.setitem(sys.modules, 'backend.research.quality', SimpleNamespace(load_dataset=lambda _: ({'limited_ids':['original']}, [], [row])))
+    monkeypatch.setattr(api, 'load_dataset', lambda _: pytest.fail('Original loader must not process new-answer variants'))
+    response = client.get('/api/research/datasets/qa-example/records?split=variants')
+    assert response.status_code == 200 and response.json()['items'] == [row]
+
+
+def test_quality_rejects_generic_registration_and_unregistered_condition(client, monkeypatch):
+    monkeypatch.setattr(api, 'dataset_manifest', lambda _: {'data_schema':'new_fact_augmentation_v1'})
+    monkeypatch.setattr(api, 'create_protocol', lambda _: pytest.fail('Generic registration forbidden'))
+    result = client.post('/api/research/protocols', json={'dataset_id':'qa-'+'a'*12})
+    assert result.status_code == 422 and 'fixed validation-only' in result.json()['detail']
+    monkeypatch.setattr(api, 'get_protocol', lambda _: {'config':{'engine':'mlx_quality_v1','conditions':['repetition','augmentation'],'seeds':[17]}})
+    monkeypatch.setattr(api, 'launch_research', lambda *args: pytest.fail('Unregistered condition cannot launch'))
+    assert client.post('/api/research/run', json={'protocol_id':'exp-'+'a'*12,'condition':'baseline'}).status_code == 422
+    assert client.post('/api/research/run', json={'protocol_id':'exp-'+'a'*12,'condition':'full_data'}).status_code == 422
+
+
+def test_quality_worker_dispatches_only_registered_pair(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from backend.research import worker
+    calls = []
+    def fake_run(protocol, condition, seed, *args):
+        calls.append((condition, seed))
+        return {'id':condition}
+    monkeypatch.setitem(sys.modules, 'backend.research.quality_runner', SimpleNamespace(run_condition=fake_run))
+    monkeypatch.setattr(worker, 'get_protocol', lambda _: {'id':'fixture','config':{'engine':'mlx_quality_v1','conditions':['repetition','augmentation'],'seeds':[17]}})
+    monkeypatch.setattr(worker.store, 'get', lambda _: {'cancel_requested':False})
+    result = worker.execute({'id':'fixture','config':{'task':'run','protocol_id':'fixture','condition':'all'}})
+    assert calls == [('repetition',17),('augmentation',17)]
+    assert result['run_ids'] == ['repetition','augmentation']

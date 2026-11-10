@@ -16,9 +16,16 @@ def execute(job):
         from backend.research.data import prepare_dataset
         return prepare_dataset(config, progress, cancelled)
     if config['task'] == 'run':
-        from backend.research.runner import run_condition
         protocol = get_protocol(config['protocol_id'])
-        conditions = ['baseline', *protocol['config']['conditions']] if config['condition'] == 'all' else [config['condition']]
+        quality = protocol['config'].get('engine') == 'mlx_quality_v1'
+        if quality:
+            from backend.research.quality_runner import run_condition
+        else:
+            from backend.research.runner import run_condition
+        allowed = protocol['config']['conditions'] if quality else ['baseline', *protocol['config']['conditions']]
+        conditions = allowed if config['condition'] == 'all' else [config['condition']]
+        if any(condition not in allowed for condition in conditions):
+            raise ValueError('Condition is not registered for this engine')
         completed = []
         for condition in conditions:
             seeds = [0] if condition == 'baseline' else ([config['seed']] if config.get('seed') is not None else protocol['config']['seeds'])
