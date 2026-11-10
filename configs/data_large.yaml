@@ -1,0 +1,28 @@
+language: en
+delay_seconds: 0.2
+min_words: 35
+max_pages: 10000
+category_depth: 2
+target_estimated_tokens: 10000000
+output_dir: data/raw/wikipedia_10m
+
+# Articles inherit this topic only when page/section keywords cannot classify them.
+categories:
+  overview:
+    - Category:Myanmar
+  history:
+    - Category:History of Myanmar
+  geography:
+    - Category:Geography of Myanmar
+  culture:
+    - Category:Culture of Myanmar
+  people:
+    - Category:Demographics of Myanmar
+    - Category:Ethnic groups in Myanmar
+  economy:
+    - Category:Economy of Myanmar
+  politics:
+    - Category:Politics of Myanmar
+  nature:
+    - Category:Environment of Myanmar
+    - Category:Fauna of Myanmar

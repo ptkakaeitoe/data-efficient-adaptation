@@ -1,0 +1,13 @@
+input: data/raw/wikipedia_10m/paragraphs.jsonl
+output_dir: data/processed/wikipedia
+seed: 2026
+splits:
+  train: 0.90
+  validation: 0.05
+  test: 0.05
+
+# Weakly related articles are kept in quarantine.jsonl for manual review instead
+# of being destroyed or silently included in model training.
+minimum_article_mentions: 2
+minimum_mentions_per_1000_words: 0.5
+

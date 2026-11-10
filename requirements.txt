@@ -1,0 +1,22 @@
+# Data collection
+requests>=2.32,<3
+beautifulsoup4>=4.12,<5
+
+# Data processing and configuration
+numpy>=2.0,<3
+PyYAML>=6.0,<7
+tqdm>=4.66,<5
+
+# Tokenization and modeling
+tokenizers>=0.20,<1
+torch>=2.4,<3
+
+# Development and tests
+pytest>=8.3,<9
+ruff>=0.8,<1
+
+# Local dashboard API
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+python-multipart>=0.0.18,<1
+httpx>=0.27,<1

@@ -1,0 +1,21 @@
+language: en
+delay_seconds: 0.5
+min_words: 35
+max_pages: 20
+output_dir: data/raw/wikipedia
+
+# Begin with focused, high-signal pages. Expand only after reviewing the output.
+pages:
+  - Myanmar
+  - Geography of Myanmar
+  - History of Myanmar
+  - Culture of Myanmar
+  - Demographics of Myanmar
+  - Economy of Myanmar
+  - Politics of Myanmar
+  - Administrative divisions of Myanmar
+  - Biodiversity of Myanmar
+  - Languages of Myanmar
+  - Burmese cuisine
+  - Music of Myanmar
+

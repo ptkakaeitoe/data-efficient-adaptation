@@ -1,0 +1,16 @@
+{
+  "student": {
+    "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "path": "/Users/ptk/Downloads/first_ml_model/artifacts/base_models/SmolLM2-135M-Instruct",
+    "license": "apache-2.0",
+    "downloaded_at": "2026-11-10T15:57:01.174490+00:00"
+  },
+  "teacher": {
+    "repository": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+    "revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+    "path": "/Users/ptk/Downloads/first_ml_model/artifacts/base_models/Qwen2.5-1.5B-Instruct-4bit",
+    "license": "apache-2.0",
+    "downloaded_at": "2026-11-10T15:58:49.024732+00:00"
+  }
+}

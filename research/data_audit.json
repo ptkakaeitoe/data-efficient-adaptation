@@ -1,0 +1,70 @@
+{
+  "id": "qa-e873f9a0a191",
+  "scope": "Structural checks only; not human semantic validation",
+  "counts": {
+    "train": 160,
+    "validation": 40,
+    "test": 80
+  },
+  "topics": {
+    "train": {
+      "economy": 19,
+      "history": 21,
+      "nature": 19,
+      "overview": 25,
+      "people": 17,
+      "geography": 20,
+      "politics": 23,
+      "culture": 16
+    },
+    "validation": {
+      "culture": 6,
+      "economy": 7,
+      "geography": 5,
+      "history": 3,
+      "people": 6,
+      "politics": 4,
+      "nature": 5,
+      "overview": 4
+    },
+    "test": {
+      "economy": 8,
+      "geography": 14,
+      "history": 11,
+      "nature": 8,
+      "overview": 11,
+      "culture": 5,
+      "politics": 12,
+      "people": 11
+    }
+  },
+  "unique_original_ids": 280,
+  "unique_variant_ids": 72,
+  "variants_per_augmented_parent": {
+    "2": 35,
+    "1": 2
+  },
+  "overlap": {
+    "train/validation": {
+      "title": 0,
+      "context": 0,
+      "question": 0,
+      "url": 0,
+      "source_id": 0
+    },
+    "train/test": {
+      "title": 0,
+      "context": 0,
+      "question": 0,
+      "url": 0,
+      "source_id": 0
+    },
+    "validation/test": {
+      "title": 0,
+      "context": 0,
+      "question": 0,
+      "url": 0,
+      "source_id": 0
+    }
+  }
+}
