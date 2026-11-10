@@ -8,5 +8,10 @@
   "all_test_n": [
     80
   ],
-  "all_protocol_hashes_match": true
+  "all_protocol_hashes_match": true,
+  "frozen_runtime_source_matches": {
+    "runner.py": true,
+    "metrics.py": true,
+    "common.py": true
+  }
 }

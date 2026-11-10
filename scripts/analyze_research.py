@@ -8,7 +8,7 @@ from pathlib import Path
 from statistics import mean
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from backend.research.api import export
-from backend.research.common import ROOT, RUNS, DATASETS, read_json, write_json
+from backend.research.common import ROOT, RUNS, DATASETS, digest, read_json, write_json
 from backend.research.metrics import normalize_answer
 from backend.research.protocol import get_protocol
 
@@ -25,7 +25,7 @@ output=ROOT/'research/results'/args.protocol
 output.mkdir(parents=True,exist_ok=True)
 result=export(args.protocol)
 write_json(output/'comparison.json',result)
-(output/'runs.csv').write_bytes(export(args.protocol,format='csv').body)
+(output/'runs.csv').write_text(export(args.protocol,format='csv').body.decode().replace('\r\n','\n'))
 write_json(output/'protocol.json',protocol)
 shutil.copy2(DATASETS/config['dataset_id']/'manifest.json',output/'dataset_manifest.json')
 # This explicitly posthoc descriptive diagnostic is not an alternative accuracy metric.
@@ -45,7 +45,8 @@ write_json(output/'verification.json',{'all_expected_runs_present':True,'expecte
     'adapted_run_tokens':sorted({r['processed_tokens'] for r in result['runs'] if r['condition']!='baseline'}),
     'all_completed':all(r['status']=='completed' for r in result['runs']),
     'all_test_n':sorted({r['test']['n'] for r in result['runs']}),
-    'all_protocol_hashes_match':all(r['protocol_sha256']==protocol['config_sha256'] for r in result['runs'])})
+    'all_protocol_hashes_match':all(r['protocol_sha256']==protocol['config_sha256'] for r in result['runs']),
+    'frozen_runtime_source_matches':{name:digest((ROOT/'backend/research'/name).read_bytes())==value for name,value in config.get('runtime_source_sha256',{}).items()}})
 print(json.dumps({'output':str(output),'summary':result['summary'],
                  'primary_paired_comparison':result.get('primary_paired_comparison'),
                  'paired_comparison':result['paired_comparison']},indent=2))
