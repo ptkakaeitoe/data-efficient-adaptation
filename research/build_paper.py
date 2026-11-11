@@ -269,3 +269,11 @@ print(out)
 if FINAL:
  import subprocess
  subprocess.run([sys.executable,str(ROOT/'research/clean_paper_package.py')],check=True)
+
+# Preserve the content-only build, then apply the verified navigation format.
+if FINAL:
+ import shutil
+ fmt_source=WORK/'formatting/source.docx'
+ fmt_source.parent.mkdir(parents=True,exist_ok=True)
+ shutil.copy2(out,fmt_source)
+ subprocess.run([sys.executable,str(ROOT/'research/format_paper.py'),str(fmt_source)],check=True)
