@@ -34,6 +34,9 @@ def execute(job):
                     raise InterruptedError('Experiment cancelled')
                 completed.append(run_condition(protocol['id'], condition, seed, progress, cancelled)['id'])
         return {'protocol_id': protocol['id'], 'run_ids': completed}
+    if config['task'] == 'generate':
+        from backend.research.generation import generate_response
+        return generate_response(config, progress, cancelled)
     if config['task'] == 'answer':
         from mlx_lm import load, generate
         from mlx_lm.sample_utils import make_sampler

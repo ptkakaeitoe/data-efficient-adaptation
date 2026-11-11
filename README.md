@@ -26,8 +26,13 @@ recorded in `research/environment.txt`.
 
 Start the backend and frontend using the commands in **Start the app** below.
 Open **http://127.0.0.1:3000/** for research data, immutable experiment protocols,
-results, prediction audits, the answer lab, paper downloads, and app job logs.
+results, prediction audits, model generation, paper downloads, and app job logs.
 Open **http://127.0.0.1:3000/legacy** for the preserved from-scratch studio.
+
+In **Model**, choose **SmolLM2** or **Qwen**, enter a prompt, then select **Generate**.
+Trained SmolLM2 checkpoints are also available. Optional source text switches to
+short, passage-grounded answers. Output length is capped at 256 tokens by default
+(adjustable to 1,024). Generation runs locally and does not change research results.
 
 The equivalent CLI flow is below. Replace `qa-...` and `exp-...` with the IDs
 printed by the preceding command. A prepared article corpus is required.

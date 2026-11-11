@@ -191,3 +191,20 @@ def answer(request: AnswerRequest):
         directory = translate(lambda: checked_directory(RUNS, request.run_id))
         translate(lambda: read_json(directory / 'run.json'))
     return launch_research('Source-grounded answer', {'task': 'answer', **request.model_dump()})
+
+
+class GenerateRequest(BaseModel):
+    model: Literal['smollm2', 'qwen'] = 'smollm2'
+    run_id: str | None = Field(default=None, max_length=120)
+    prompt: str = Field(min_length=1, max_length=6000)
+    context: str = Field(default='', max_length=6000)
+    max_tokens: int = Field(default=256, ge=16, le=1024)
+
+
+@router.post('/generate', status_code=202)
+def generate(request: GenerateRequest):
+    from backend.research.generation import generation_target
+    if not request.prompt.strip():
+        raise HTTPException(422, 'Enter a prompt')
+    _, _, label = translate(lambda: generation_target(request.model, request.run_id))
+    return launch_research(f'Generate · {label}', {'task': 'generate', **request.model_dump()})

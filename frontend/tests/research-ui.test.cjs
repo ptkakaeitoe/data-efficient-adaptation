@@ -76,7 +76,7 @@ test('disconnected state explains disabled model controls and retains the error'
   assert.match(html, /role="alert"/);
   assert.match(html, /Displaying the last received state/);
   assert.match(html, /local service is offline/);
-  assert.match(button(html, 'Ask the model')[1], /disabled/);
+  assert.match(button(html, 'Generate')[1], /disabled/);
 });
 test('pending actions show progress and block repeated submission', () => {
   const html = render({screen: 'experiments', creatingExperiment: true, busy: 'register'});
@@ -99,11 +99,11 @@ test('answer output covers running, success, failure, and cancellation', () => {
     const job = {id: 'job-test', status, name: 'Answer job', progress: .2, result: {text: 'Naypyidaw'}, metrics: []};
     const html = render({screen: 'answers', state: {...state, jobs: [job]}, answerJob: job.id});
     if (status === 'running') {
-      assert.match(html, /Generating an answer/);
+      assert.match(html, /Generating…/);
       assert.match(button(html, 'Generating…')[1], /disabled/);
     } else if (status === 'completed') assert.match(html, /Naypyidaw/);
     else assert.match(html, new RegExp(`Generation ${status}`));
-    assert.match(html, /The model can be wrong/);
+    assert.match(html, /Models can be wrong/);
   }
 });
 test('main results and pilot limitations remain distinct and tables are keyboard accessible', () => {
@@ -212,4 +212,42 @@ test('answer inspection opens ten examples at a time without discarding the full
   assert.match(html,/Showing 10 of 25 answers/);
   assert.match(html,/Show 10 more/);
   assert.equal((render({screen:'results',runId:run.id,predictions,predictionLimit:20}).match(/class="research-prediction"/g)||[]).length,20);
+});
+
+
+test('short navigation labels and both local models are available', () => {
+  const html=render({screen:'answers'});
+  assert.match(html, /value="answers" selected="">Model/);
+  assert.match(html, />Overview<|>Overview<\/option>/);
+  assert.doesNotMatch(html,/Try the model|Paper &amp; sources|Compare methods/);
+  assert.match(html,/value="smollm2" selected="">SmolLM2 · 135M/);
+  assert.match(html,/value="qwen">Qwen 2.5 · 1.5B/);
+  assert.match(html,/name="prompt" required=""/);
+  assert.match(html,/Source text \(optional\)/);
+  assert.match(html,/Trained SmolLM2/);
+  assert.match(html,/value="run:run-test"/);
+  assert.doesNotMatch(button(html,'Generate')[1],/disabled/);
+});
+test('Qwen readiness is independent of SmolLM2 and empty prompts cannot submit', () => {
+  const answer={model:'qwen',prompt:'Hello',context:'',run_id:'',max_tokens:256};
+  const available=render({screen:'answers',answer,state:{...state,models:{teacher:{repository:'qwen'}}}});
+  assert.doesNotMatch(button(available,'Generate')[1],/disabled/);
+  const missing=render({screen:'answers',answer,state:{...state,models:{student:{repository:'smollm2'}}}});
+  assert.match(button(missing,'Generate')[1],/disabled/);
+  assert.match(missing,/This model is not installed/);
+  assert.match(button(render({screen:'answers',answer:{...answer,prompt:'  '}}),'Generate')[1],/disabled/);
+});
+test('responses retain their actual model label and explain truncation', () => {
+  const job={id:'generate-test',status:'completed',config:{model:'qwen'},result:{text:'Hello world',model_label:'Qwen',finish_reason:'length'}};
+  const html=render({screen:'answers',state:{...state,jobs:[job]},answerJob:job.id});
+  assert.match(html,/research-response-model">Qwen/);
+  assert.match(html,/Hello world/);
+  assert.match(html,/Output limit reached/);
+});
+test('running generation offers cancellation and blocks duplicate generation', () => {
+  const job={id:'generate-test',status:'running',message:'Generating with Qwen',config:{model:'qwen'},result:{}};
+  const html=render({screen:'answers',state:{...state,jobs:[job]},answerJob:job.id});
+  assert.match(html,/Generating with Qwen/);
+  assert.match(button(html,'Generating…')[1],/disabled/);
+  assert.doesNotMatch(button(html,'Cancel')[1],/disabled/);
 });

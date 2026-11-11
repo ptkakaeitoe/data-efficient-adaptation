@@ -6,7 +6,7 @@ import { api, post, type Dataset } from "@/lib/api";
 import { comparisonComplete, datasetLabel, expectedEvaluations, experimentLabel, mainComparisonMessage, preferredDataset, preferredProtocol, splitName, stageName, conditionName, type Prediction, type Protocol, type QA, type ResearchJob, type ResearchState } from "@/lib/research";
 
 const empty: ResearchState = {question: "", datasets: [], protocols: [], runs: [], jobs: [], models: {}, runtime_ready: false, summary: {}};
-const tabs = [{id:"overview", label:"Start here", icon:Layers3}, {id:"datasets",label:"Training examples",icon:Database}, {id:"experiments",label:"Compare methods",icon:FlaskConical}, {id:"results",label:"Results",icon:Activity}, {id:"answers",label:"Try the model",icon:WandSparkles}, {id:"paper",label:"Paper & sources",icon:BookOpen}, {id:"activity",label:"Activity",icon:Terminal}] as const;
+const tabs = [{id:"overview", label:"Overview", icon:Layers3}, {id:"datasets",label:"Examples",icon:Database}, {id:"experiments",label:"Compare",icon:FlaskConical}, {id:"results",label:"Results",icon:Activity}, {id:"answers",label:"Model",icon:WandSparkles}, {id:"paper",label:"Paper",icon:BookOpen}, {id:"activity",label:"Activity",icon:Terminal}] as const;
 type Screen = typeof tabs[number]["id"];
 const count = (n: number) => new Intl.NumberFormat("en").format(n);
 const pct = (n: number | null | undefined) => n == null ? "—" : `${(n * 100).toFixed(1)}%`;
@@ -46,7 +46,7 @@ export default function ResearchStudio() {
   const [logs, setLogs] = useState("");
   const [settings, setSettings] = useState({name:"Myanmar augmentation comparison",token_budget:16384,stage:"pilot",seeds:"17",rank:8});
   const [sizes, setSizes] = useState({train_articles:160,validation_articles:40,test_articles:80});
-  const [answer, setAnswer] = useState({question:"What is the capital city of Myanmar?",context:"Myanmar is a country in Southeast Asia. Its capital city is Naypyidaw, while its largest city is Yangon.",run_id:""});
+  const [answer, setAnswer] = useState({model:"smollm2",prompt:"Explain machine learning in one sentence.",context:"",run_id:"",max_tokens:256});
   const [answerJob, setAnswerJob] = useState("");
   const [sources, setSources] = useState<{title:string;url:string;year:number;authors?:string[];supported_claims?:string[];limitations?:string[]}[]>([]);
   const refresh = useCallback(async () => {
@@ -113,6 +113,8 @@ export default function ResearchStudio() {
   const qualityDataset=dataset?.data_schema==="new_fact_augmentation_v1";
   const selectedRuns=state.runs.filter(r=>r.protocol_id===protocolId&&r.status==="completed"), summary=state.summary[protocolId]||[];
   const output=state.jobs.find(j=>j.id===answerJob), ready=online&&!busy;
+  const modelReady = !!state.models[answer.model === "qwen" ? "teacher" : "student"];
+  const generating = !!output && running(output);
   const go = (next: Screen) => {
     if (next !== screen) window.history.pushState(null, "", `#${next}`);
     setScreen(next);
@@ -145,22 +147,22 @@ export default function ResearchStudio() {
         <div className="research-overview-grid">
           <section className="panel"><div className="panel-heading"><h2>Explore the study</h2></div>
             <div className="research-workflow">{[
-              {n:"01", title:"Training examples", text:"See the passages, questions, and expected answers.", screen:"datasets"},
-              {n:"02", title:"Compare methods", text:"Choose how to train, or open an existing comparison.", screen:"experiments"},
+              {n:"01", title:"Examples", text:"See the passages, questions, and expected answers.", screen:"datasets"},
+              {n:"02", title:"Compare", text:"Choose how to train, or open an existing comparison.", screen:"experiments"},
               {n:"03", title:"Results", text:"Understand the scores and read actual model answers.", screen:"results"},
             ].map(step => <button key={step.n} onClick={() => go(step.screen as Screen)}>
               <span>{step.n}</span><div><h3>{step.title}</h3><p>{step.text}</p></div><ArrowRight size={16}/>
             </button>)}</div>
           </section>
-          <section className="panel"><div className="panel-heading"><h2>Try it yourself</h2></div>
-            <p className="research-prose">Give the model a paragraph and ask a question about it. A sample is already filled in.</p>
-            <button className="secondary research-inline-action" onClick={() => go("answers")}>Try the model <ArrowRight size={16}/></button>
-            <div className="research-quiet-links"><button className="text-button" onClick={() => go("paper")}>Read the paper</button><button className="text-button" onClick={() => go("activity")}>View activity</button></div>
+          <section className="panel"><div className="panel-heading"><h2>Model</h2></div>
+            <p className="research-prose">Generate text with SmolLM2 or Qwen.</p>
+            <button className="secondary research-inline-action" onClick={() => go("answers")}>Model <ArrowRight size={16}/></button>
+            <div className="research-quiet-links"><button className="text-button" onClick={() => go("paper")}>Paper</button><button className="text-button" onClick={() => go("activity")}>Activity</button></div>
           </section>
         </div>
       </>}
       {screen === "datasets" && <>
-        <Heading title="Training examples"/>
+        <Heading title="Examples"/>
         <p className="research-intro">Each example has a passage to read, a question, and an expected answer.</p>
         {dataset && <>
           <label className="research-select">Question set<select value={datasetId} onChange={e => {setDatasetId(e.target.value); setOffset(0);}}>{state.datasets.map(d => <option key={d.id} value={d.id}>{datasetLabel(d)}</option>)}</select></label>
@@ -199,7 +201,7 @@ export default function ResearchStudio() {
         </details>
       </>}
       {screen === "experiments" && <>
-        <Heading title="Compare training methods" actions={state.protocols.length>0 && <button className={showSetup ? "secondary" : "primary"} onClick={() => setCreatingExperiment(!showSetup)}>{showSetup ? "Back to saved comparisons" : "New comparison"}</button>}/>
+        <Heading title="Compare" actions={state.protocols.length>0 && <button className={showSetup ? "secondary" : "primary"} onClick={() => setCreatingExperiment(!showSetup)}>{showSetup ? "Back to saved comparisons" : "New comparison"}</button>}/>
         {!showSetup && <p className="research-intro">Open a saved comparison to see its results. Start a new one only when you want to train again.</p>}
         {showSetup ? <div className="research-two-col">
           <form className="panel research-form" onSubmit={e => {e.preventDefault(); void action("register",async () => {
@@ -243,14 +245,14 @@ export default function ResearchStudio() {
       {screen === "results" && <>
         <Heading title="Results" actions={protocol && <a className="secondary" href={`/api/research/protocols/${protocol.id}/export?format=csv`}><ArrowDownToLine size={16}/> Download scores</a>}/>
         <label className="research-select">Which comparison?<select value={protocolId} onChange={e => {setProtocolId(e.target.value); setRunId("");}}><option value="" disabled>Choose a comparison</option>{["main","pilot"].map(stage => <optgroup key={stage} label={stage==="main"?"Final tests":"Trials · validation only"}>{state.protocols.filter(p=>p.config.stage===stage).map(p=><option key={p.id} value={p.id}>{experimentLabel(p)}</option>)}</optgroup>)}</select></label>
-        {!protocol ? <Empty text="No saved comparison yet. Create one in Compare methods, then start training."/> : <>
+        {!protocol ? <Empty text="No saved comparison yet. Create one in Compare, then start training."/> : <>
           <section className="research-result-guide"><h2>{protocol.config.stage==="pilot" ? "This is a trial, not a final result" : "What the scores say"}</h2>
             <p>{mainComparisonMessage(protocol,state.runs,summary)}</p>
             <p className="research-caution">{protocol.config.stage==="pilot" ? protocol.config.engine==="mlx_quality_v1" ? "New questions from the same passages. One validation seed only; no held-out test conclusion." : "Practice-question scores are kept separate from final-test scores." : "This is a measured score difference, not a significance test or a claim about general factual accuracy."}</p>
           </section>
           <section className="panel"><div className="panel-heading"><h2>{protocol.config.stage==="pilot" ? "Trial scores" : "Scores by training method"}</h2><span>Higher scores mean closer matches to the expected answers</span></div>
             {(protocol.config.stage==="pilot" ? selectedRuns.length>0 : summary.length>0) ? <div className="table-scroll" role="region" aria-label="Comparison summary table" tabIndex={0}><table className="dataset-table research-score-table" role="table"><thead><tr role="row"><th role="columnheader" scope="col">Training method</th><th role="columnheader" scope="col">Answer match</th><th role="columnheader" scope="col">Word overlap (F1)</th><th role="columnheader" scope="col">Explore</th></tr></thead>
-              <tbody>{protocol.config.stage==="pilot" ? selectedRuns.map(run=><tr role="row" key={run.id}><td role="cell"><strong>{conditionName(run.condition)}</strong><small className="research-table-note">Repeatability number: {run.seed}</small></td><td role="cell" data-label="Answer match">{pct(run.validation?.exact_match)}</td><td role="cell" data-label="Word overlap (F1)">{pct(run.validation?.token_f1)}</td><td role="cell"><button className="text-button" onClick={()=>inspectRun(run.id)}>See answers <ArrowRight size={14}/></button></td></tr>) : summary.map(row=><tr role="row" key={row.condition}><td role="cell"><strong>{conditionName(row.condition)}</strong></td><td role="cell" data-label="Answer match">{pct(row.exact_match)}{row.exact_match_sd!=null&&<small className="research-sd"> ± {(row.exact_match_sd*100).toFixed(1)}</small>}</td><td role="cell" data-label="Word overlap (F1)">{pct(row.token_f1)}{row.token_f1_sd!=null&&<small className="research-sd"> ± {(row.token_f1_sd*100).toFixed(1)}</small>}</td><td role="cell"><button className="text-button" disabled={!selectedRuns.some(run=>run.condition===row.condition)} onClick={()=>{const run=selectedRuns.find(run=>run.condition===row.condition);if(run)inspectRun(run.id);}}>See answers <ArrowRight size={14}/></button></td></tr>)}</tbody></table></div> : <Empty text="No completed evaluations yet. Open Compare methods to start training."/>}
+              <tbody>{protocol.config.stage==="pilot" ? selectedRuns.map(run=><tr role="row" key={run.id}><td role="cell"><strong>{conditionName(run.condition)}</strong><small className="research-table-note">Repeatability number: {run.seed}</small></td><td role="cell" data-label="Answer match">{pct(run.validation?.exact_match)}</td><td role="cell" data-label="Word overlap (F1)">{pct(run.validation?.token_f1)}</td><td role="cell"><button className="text-button" onClick={()=>inspectRun(run.id)}>See answers <ArrowRight size={14}/></button></td></tr>) : summary.map(row=><tr role="row" key={row.condition}><td role="cell"><strong>{conditionName(row.condition)}</strong></td><td role="cell" data-label="Answer match">{pct(row.exact_match)}{row.exact_match_sd!=null&&<small className="research-sd"> ± {(row.exact_match_sd*100).toFixed(1)}</small>}</td><td role="cell" data-label="Word overlap (F1)">{pct(row.token_f1)}{row.token_f1_sd!=null&&<small className="research-sd"> ± {(row.token_f1_sd*100).toFixed(1)}</small>}</td><td role="cell"><button className="text-button" disabled={!selectedRuns.some(run=>run.condition===row.condition)} onClick={()=>{const run=selectedRuns.find(run=>run.condition===row.condition);if(run)inspectRun(run.id);}}>See answers <ArrowRight size={14}/></button></td></tr>)}</tbody></table></div> : <Empty text="No completed evaluations yet. Open Compare to start training."/>}
           </section>
           <details className="research-help"><summary>What do these scores mean?</summary><div className="research-metric-guide">
             <p><strong>Answer match (exact match)</strong> is the share of answers matching the expected answer after ignoring capitalization, punctuation, articles, and extra spaces.</p>
@@ -273,17 +275,28 @@ export default function ResearchStudio() {
         </>}
       </>}
       {screen === "answers" && <>
-        <Heading title="Try the model"/>
-        <p className="research-intro">Give the model some text, then ask a question that can be answered from it. You can use the sample below.</p>
-        <div className="research-two-col"><form className="panel research-form" onSubmit={e=>{e.preventDefault();void action("answer",async()=>{const job=await post<ResearchJob>("/research/answer",{...answer,run_id:answer.run_id||null});setAnswerJob(job.id);});}}>
-          <div className="form-body"><label>Model to try<select value={answer.run_id} onChange={e=>setAnswer({...answer,run_id:e.target.value})}><option value="">Starting model · before extra training</option>{state.protocols.map(p=><optgroup key={p.id} label={experimentLabel(p)}>{state.runs.filter(run=>run.protocol_id===p.id&&run.condition!=="baseline"&&run.status==="completed").map(run=><option key={run.id} value={run.id}>{conditionName(run.condition)} · repeatability number {run.seed}</option>)}</optgroup>)}</select></label>
-            <label>Text for the model to read<textarea required minLength={20} maxLength={6000} rows={7} value={answer.context} onChange={e=>setAnswer({...answer,context:e.target.value})}/></label>
-            <label>Your question<input required minLength={3} maxLength={300} value={answer.question} onChange={e=>setAnswer({...answer,question:e.target.value})}/></label>
-          </div><div className="form-footer"><span>{runtimeBlocker||(!state.models.student?"Download the model first (see README).":"Runs on this computer.")}</span><button className="primary" disabled={!ready||!!active||!state.runtime_ready||!state.models.student}>{busy==="answer"?<LoaderCircle className="spin" size={15}/>:<Play size={15}/>} {busy==="answer"?"Starting…":output&&running(output)?"Generating…":"Ask the model"}</button></div>
-        </form><section className="panel research-answer" aria-live="polite" aria-busy={!!output&&running(output)}><div className="panel-heading"><h2>Model answer</h2>{output&&<span className="research-status">{output.status}</span>}</div><div>{output?.status==="completed"?<p>{output.result.text||"[The model returned no answer.]"}</p>:output?.error?<p className="inline-error">{output.error}</p>:output&&running(output)?<Empty text="Generating an answer…" loading/>:output&&["cancelled","interrupted","failed"].includes(output.status)?<Empty text={`Generation ${output.status}. You can try again.`}/>:<Empty text="Your answer will appear here."/>}</div><footer>The model can be wrong, even when given a source. Check its answer against the text.</footer></section></div>
+        <Heading title="Model"/>
+        <p className="research-intro">Generate locally with SmolLM2 or Qwen.</p>
+        <div className="research-two-col"><form className="panel research-form" onSubmit={e=>{e.preventDefault(); if(!answer.prompt.trim()) {setError("Enter a prompt."); return;} void action("answer",async()=>{const job=await post<ResearchJob>("/research/generate",{...answer,run_id:answer.run_id||null});setAnswerJob(job.id);});}}>
+          <div className="form-body"><label>Model<select value={answer.run_id ? `run:${answer.run_id}` : answer.model} onChange={e=>{const value=e.target.value;setAnswer({...answer,model:value==="qwen"?"qwen":"smollm2",run_id:value.startsWith("run:")?value.slice(4):""});}}>
+              <option value="smollm2" disabled={!state.models.student}>SmolLM2 · 135M</option><option value="qwen" disabled={!state.models.teacher}>Qwen 2.5 · 1.5B</option>
+              {state.protocols.map(p=><optgroup key={p.id} label={`Trained SmolLM2 · ${experimentLabel(p)}`}>{state.runs.filter(run=>run.protocol_id===p.id&&run.condition!=="baseline"&&run.status==="completed").map(run=><option key={run.id} value={`run:${run.id}`}>{conditionName(run.condition)} · seed {run.seed}</option>)}</optgroup>)}
+            </select></label>
+            {answer.run_id&&<p className="research-field-hint">This checkpoint was trained to answer questions from a passage. Add one below.</p>}
+            <label>Prompt<textarea name="prompt" required maxLength={6000} rows={6} value={answer.prompt} onChange={e=>setAnswer({...answer,prompt:e.target.value})} placeholder="Ask a question or describe what to write."/></label>
+            <details className="research-help"><summary>Source text (optional)</summary><div><label><span className="sr-only">Source text</span><textarea name="context" maxLength={6000} rows={5} value={answer.context} onChange={e=>setAnswer({...answer,context:e.target.value})} placeholder="Paste a passage to answer from."/></label><p>Use a passage for a short, source-based answer.</p></div></details>
+            {answer.context.trim()&&<p className="research-field-hint">Source added · {count(answer.context.length)} characters</p>}
+            <details className="research-help"><summary>Output limit</summary><div><label>Maximum tokens<input name="max_tokens" required onInvalid={e=>e.currentTarget.closest("details")?.setAttribute("open","")} type="number" min={16} max={1024} value={answer.max_tokens} onChange={e=>setAnswer({...answer,max_tokens:Number(e.target.value)})}/></label><p>Tokens are pieces of words. Longer outputs take more time.</p></div></details>
+          </div><div className="form-footer"><span>{runtimeBlocker||(!modelReady?"This model is not installed. See README.":"Runs on this computer.")}</span><button className="primary" disabled={!ready||!!active||!state.runtime_ready||!modelReady||!answer.prompt.trim()}>{busy==="answer"||generating?<LoaderCircle className="spin" size={15}/>:<Play size={15}/>} {busy==="answer"?"Starting…":generating?"Generating…":"Generate"}</button></div>
+        </form><section className="panel research-answer" aria-live="polite" aria-busy={generating}><div className="panel-heading"><h2>Response</h2>{output&&<span className="research-status">{output.status}</span>}</div>
+          {output&&<p className="research-response-model">{output.result.model_label || (output.config?.model==="qwen"?"Qwen":"SmolLM2")}{!!output.config?.run_id&&<> · {String(output.config.run_id)}</>}</p>}
+          <div>{output?.status==="completed"?<><p>{output.result.text||"[No text returned.]"}</p>{output.result.finish_reason==="length"&&<p className="research-field-hint">Output limit reached. Increase it for a longer response.</p>}</>:output?.error?<p className="inline-error">{output.error}</p>:generating?<Empty text={output?.message||"Generating…"} loading/>:output&&["cancelled","interrupted","failed"].includes(output.status)?<Empty text={`Generation ${output.status}. Try again.`}/>:<Empty text="Enter a prompt, then select Generate."/>}</div>
+          {generating&&<button className="secondary research-inline-action" disabled={!ready} onClick={()=>void action("cancel",async()=>{await post(`/jobs/${output.id}/cancel`,{});})}>Cancel</button>}
+          <footer>Models can be wrong. Verify important answers.</footer>
+        </section></div>
       </>}
       {screen === "paper" && <>
-        <Heading title="Paper & sources"/>
+        <Heading title="Paper"/>
         <div className="research-two-col"><section className="panel research-form"><div className="panel-heading"><h2>Research paper</h2></div><div className="research-chapters">{["Introduction","Literature Review","Research Methodology","Results and Discussion","Conclusion"].map((title,index)=><div key={title}><span>0{index+1}</span><strong>{title}</strong></div>)}</div><div className="form-body"><p className="training-note">The paper distinguishes trial findings from final results and discloses AI-generated labels.</p><a className="primary" href="/api/research/paper" download><ArrowDownToLine size={16}/> Download paper</a></div></section>
           <section className="panel"><div className="panel-heading"><h2>Data behind the paper</h2></div><p className="research-prose">The results include saved settings, scores, and actual model answers. Technical exports retain the file fingerprints and model versions needed to reproduce the study.</p><button className="secondary research-inline-action" onClick={()=>go("results")}>Open results <ArrowRight size={15}/></button></section>
         </div><section className="panel"><div className="panel-heading"><h2>References</h2><span>{sources.length} sources</span></div>{sources.map((source,index)=><article className="research-source" key={source.url||index}><span>{source.year}</span><div><a href={source.url} target="_blank" rel="noreferrer"><h3>{source.title} ↗</h3></a>{source.authors&&<p>{source.authors.join(", ")}</p>}{source.supported_claims?.[0]&&<p>{source.supported_claims[0]}</p>}</div></article>)}{sourcesLoading&&<Empty text="Loading sources…" loading/>}{!sourcesLoading&&!sources.length&&<Empty text="No sources are available."/>}</section>
