@@ -12,6 +12,9 @@ const {renderToStaticMarkup} = require('react-dom/server');
 // code is unchanged and React still renders the actual component tree.
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'components/research-studio.tsx'), 'utf8');
+const libraryModule = {exports: {}};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(root, 'lib/research.ts'), 'utf8'), {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022}}).outputText, {exports: libraryModule.exports, module: libraryModule});
+const helpers = libraryModule.exports;
 const compiled = ts.transpileModule(source, {
   compilerOptions: {jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022},
   transformers: {before: [context => file => {
@@ -36,14 +39,14 @@ const dataset = {
   audit: {article_overlap: {train_test: 0}, answer_containment: true, train_only_variants: true, human_reviewed: 0, limitations: ['Generated labels']},
 };
 const protocol = {id: 'exp-test', config_sha256: 'test-hash', config: {name: 'Fixture experiment', stage: 'main', token_budget: 262144, seeds: [17,42,2026]}};
-const run = {id: 'run-test', protocol_id: protocol.id, condition: 'repetition', seed: 17, stage: 'main', processed_tokens: 262144, test: {exact_match: .5, token_f1: .6}};
+const run = {status: 'completed', id: 'run-test', protocol_id: protocol.id, condition: 'repetition', seed: 17, stage: 'main', processed_tokens: 262144, test: {exact_match: .5, token_f1: .6}};
 const state = {question: '', datasets: [dataset], protocols: [protocol], runs: [run], jobs: [], runtime_ready: true, models: {student: {repository: 'student'}, teacher: {repository: 'teacher'}}, summary: {}};
 function render(overrides = {}) {
-  const values = {screen: 'overview', state, online: true, connectedOnce: true, datasetId: dataset.id, protocolId: protocol.id, ...overrides};
+  const values = {screen: 'overview', state, online: true, connectedOnce: true, datasetId: dataset.id, experimentDatasetId: dataset.id, protocolId: protocol.id, ...overrides};
   const module = {exports: {}};
   const sandboxRequire = id => {
     if (id === '@/lib/api') return {api: () => {throw Error('API access during static test');}, post: () => {throw Error('Model action during static test');}};
-    if (id === '@/lib/research') return {conditionName: value => ({baseline: 'Before adaptation', repetition: 'Limited data · repetition'}[value] || value)};
+    if (id === '@/lib/research') return helpers;
     return require(id);
   };
   vm.runInNewContext(compiled, {exports: module.exports, module, require: sandboxRequire,
@@ -65,20 +68,21 @@ test('all seven screens render with one main heading and accessible navigation',
 });
 test('overview removes the decorative hero and routes its primary action to results', () => {
   const html = render();
-  assert.match(html, /Review results/);
+  assert.match(html, /View results/);
   assert.doesNotMatch(html, /research-hero|REPRODUCIBLE BY DESIGN|Can synthetic variants/);
 });
 test('disconnected state explains disabled model controls and retains the error', () => {
   const html = render({screen: 'answers', online: false, connectionError: 'Connection unavailable'});
   assert.match(html, /role="alert"/);
   assert.match(html, /Displaying the last received state/);
-  assert.match(html, /Connect the backend to continue/);
-  assert.match(button(html, 'Generate answer')[1], /disabled/);
+  assert.match(html, /local service is offline/);
+  assert.match(button(html, 'Ask the model')[1], /disabled/);
 });
 test('pending actions show progress and block repeated submission', () => {
-  const html = render({screen: 'experiments', busy: 'register'});
-  assert.match(button(html, 'Registering…')[1], /disabled/);
-  assert.match(button(html, 'Run comparison')[1], /disabled/);
+  const html = render({screen: 'experiments', creatingExperiment: true, busy: 'register'});
+  assert.match(button(html, 'Saving…')[1], /disabled/);
+  const saved = render({screen: 'experiments', busy: 'run'});
+  assert.match(button(saved, 'Starting…')[1], /disabled/);
 });
 test('data explorer distinguishes loading from empty results and keeps audit limits', () => {
   const loading = render({screen: 'datasets', recordsLoading: true});
@@ -87,8 +91,8 @@ test('data explorer distinguishes loading from empty results and keeps audit lim
   assert.doesNotMatch(loading, /No examples match/);
   const empty = render({screen: 'datasets'});
   assert.match(empty, /No examples match/);
-  assert.match(empty, /automatic checks do not replace human review/);
-  assert.match(empty, /Human reviewed/);
+  assert.match(empty, /Automatic checks do not replace human review/);
+  assert.match(empty, /human reviewed/);
 });
 test('answer output covers running, success, failure, and cancellation', () => {
   for (const status of ['running', 'completed', 'failed', 'cancelled']) {
@@ -99,19 +103,19 @@ test('answer output covers running, success, failure, and cancellation', () => {
       assert.match(button(html, 'Generating…')[1], /disabled/);
     } else if (status === 'completed') assert.match(html, /Naypyidaw/);
     else assert.match(html, new RegExp(`Generation ${status}`));
-    assert.match(html, /Source-grounded prompting can still produce incorrect answers/);
+    assert.match(html, /The model can be wrong/);
   }
 });
 test('main results and pilot limitations remain distinct and tables are keyboard accessible', () => {
   const main = render({screen: 'results'});
-  assert.match(main, /aria-label="Comparison summary table"|No completed test results/);
+  assert.match(main, /aria-label="Comparison summary table"|No completed evaluations/);
   assert.match(main, /aria-label="Run ledger table" tabindex="0"/);
   assert.match(main, /scope="col"/);
-  assert.match(main, /no human factuality judgment is implied/);
+  assert.match(main, /do not establish human factuality or semantic correctness/);
   const pilotProtocol = {...protocol, config: {...protocol.config, stage: 'pilot', engine: 'mlx_quality_v1'}};
   const pilot = render({screen: 'results', state: {...state, protocols: [pilotProtocol]}});
   assert.match(pilot, /One validation seed only; no held-out test conclusion/);
-  assert.match(pilot, /Main-test summaries are kept separate/);
+  assert.match(pilot, /Trial results use practice questions, not the final test/);
 });
 test('success notice is announced and source loading is explicit', () => {
   assert.match(render({notice: 'Protocol registered'}), /class="toast" role="status"/);
@@ -138,4 +142,74 @@ test('research palette stays monochrome and nonessential subtitles are removed',
   }
   const html = render();
   assert.doesNotMatch(html, /Research workspace|Questions, source passages|Repetition vs\. synthetic augmentation/);
+});
+
+
+test('new comparisons start with a small trial and hide technical controls by default', () => {
+  const html = render({screen: 'experiments', creatingExperiment: true});
+  assert.match(html, /value="pilot" selected=""/);
+  assert.match(html, /value="16384"/);
+  assert.match(html, /value="17"/);
+  assert.match(html, /<details class="research-help"><summary>Advanced training settings/);
+  assert.match(html, /Saving fixes these settings. Training does not start yet/);
+  assert.match(html, /Tokens are pieces of text/);
+});
+test('saved comparisons come before setup and completed work is not offered to run again', () => {
+  const completeRuns = ['baseline:0', ...['repetition', 'augmentation', 'full_data'].flatMap(condition => [17,42,2026].map(seed => `${condition}:${seed}`))].map((key,index) => {
+    const [condition,seed] = key.split(':');
+    return {...run, id: `run-${index}`, condition, seed: Number(seed)};
+  });
+  const html = render({screen: 'experiments', state: {...state, runs: completeRuns}});
+  assert.match(html, /Saved comparisons/);
+  assert.match(html, /Complete/);
+  assert.doesNotMatch(html, /Adaptation size|Start training|Continue training/);
+  assert.equal(helpers.comparisonComplete(protocol, completeRuns), true);
+  assert.equal(helpers.expectedEvaluations(protocol).length, 10);
+});
+test('defaults prefer main evidence and its compatible question set over later trials', () => {
+  const original = {...dataset, id: 'qa-original'};
+  const quality = {...dataset, id: 'qa-quality', data_schema: 'new_fact_augmentation_v1'};
+  const main = {...protocol, config: {...protocol.config, dataset_id: original.id}};
+  const pilot = {...protocol, id: 'exp-pilot', config: {...protocol.config, stage: 'pilot', dataset_id: quality.id}};
+  const values = {...state, datasets: [quality,original], protocols: [pilot,main], summary: {[main.id]: [{condition:'repetition'}]}};
+  assert.equal(helpers.preferredProtocol(values).id, main.id);
+  assert.equal(helpers.preferredDataset(values).id, original.id);
+});
+test('trials show their completed validation scores instead of an empty main summary', () => {
+  const pilot = {...protocol, config: {...protocol.config, stage: 'pilot', engine: 'mlx_quality_v1', conditions: ['repetition','augmentation'], seeds: [17]}};
+  const trialRun = {...run, stage: 'pilot', test: undefined, validation: {exact_match: .5, token_f1: .6}};
+  const html = render({screen: 'results', state: {...state, protocols: [pilot], runs: [trialRun]}});
+  assert.match(html, /This is a trial, not a final result/);
+  assert.match(html, /50.0%/);
+  assert.match(html, /See answers/);
+  assert.match(html, /What do these scores mean/);
+  assert.match(html, /not a confidence interval/);
+  assert.equal(helpers.expectedEvaluations(pilot).length, 2);
+});
+test('interpretation never calls incomplete or pilot scores a final finding', () => {
+  const scores = [{condition:'repetition',exact_match:.54},{condition:'augmentation',exact_match:.49}];
+  assert.match(helpers.mainComparisonMessage(protocol,[run],scores), /not complete/);
+  assert.match(helpers.mainComparisonMessage({...protocol,config:{...protocol.config,stage:'pilot'}},[run],scores), /not the final test/);
+  const completeRuns = helpers.expectedEvaluations(protocol).map((key,index) => {
+    const [condition,seed] = key.split(':'); return {...run,id:`run-${index}`,condition,seed:Number(seed)};
+  });
+  assert.match(helpers.mainComparisonMessage(protocol,completeRuns,scores), /Repeating examples scored 5.0 percentage points higher/);
+});
+test('data browsing precedes optional creation and explains the selected group', () => {
+  const html = render({screen:'datasets'});
+  assert.match(html, /Each example has a passage/);
+  assert.ok(html.indexOf('Question set') < html.indexOf('Create a new question set'));
+  assert.match(html, /<details class="research-help research-create-data"><summary>Create a new question set/);
+  assert.match(html, /Examples available for teaching the model/);
+  assert.match(html, /File fingerprints|file fingerprints/);
+});
+
+
+test('answer inspection opens ten examples at a time without discarding the full record', () => {
+  const predictions = Array.from({length:25}, (_,index) => ({id:`example-${index}`,question:`Question ${index}`,answer:'Expected',prediction:'Model answer',title:'Article',exact_match:1,token_f1:1}));
+  const html=render({screen:'results',runId:run.id,predictions});
+  assert.equal((html.match(/class="research-prediction"/g)||[]).length,10);
+  assert.match(html,/Showing 10 of 25 answers/);
+  assert.match(html,/Show 10 more/);
+  assert.equal((render({screen:'results',runId:run.id,predictions,predictionLimit:20}).match(/class="research-prediction"/g)||[]).length,20);
 });

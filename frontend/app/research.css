@@ -290,3 +290,60 @@
 @media (prefers-reduced-motion: reduce) {
   .research-shell *, .research-shell *::before, .research-shell *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Plain-language guidance is placed at decisions, with detail available on demand. */
+.research-intro { max-width: 76ch; margin: -16px 0 32px; color: var(--muted); font-size: 15px; line-height: 1.75; }
+.research-next-step { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 0 0 36px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
+.research-next-step h2, .research-result-guide h2 { font-size: 18px; font-weight: 600; line-height: 1.5; }
+.research-next-step p { max-width: 65ch; font-size: 14px; color: var(--muted); margin-top: 8px; }
+.research-next-step .primary { flex-shrink: 0; }
+.research-inline-action { margin-top: 22px; }
+.research-quiet-links { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 24px; }
+.research-workflow p { margin-top: 4px; font-size: 13px; line-height: 1.7; color: var(--muted); }
+.research-data-summary { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-bottom: 16px; font-size: 14px; }
+.research-caution { font-size: 13px; line-height: 1.7; color: var(--muted); margin-bottom: 28px; max-width: 90ch; }
+.research-filter-help { font-size: 13px; line-height: 1.7; color: var(--muted); margin: -10px 0 20px; }
+.research-record-controls > label:first-child { flex-basis: 260px; }
+.research-help { padding: 0; margin: 24px 0; font-size: 14px; color: var(--ink); }
+.research-help > summary, .research-passage > summary, .research-record-details > summary { width: fit-content; max-width: 100%; min-height: 44px; padding: 10px 0; cursor: pointer; font-size: 13px; font-weight: 500; }
+.research-help > summary:hover, .research-passage > summary:hover, .research-record-details > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.research-help > div, .research-help > form { padding: 12px 0 8px; }
+.research-help p, .research-help li { max-width: 90ch; font-size: 13px; line-height: 1.8; color: var(--muted); }
+.research-help p + p { margin-top: 12px; }
+.research-help ul { margin: 12px 0; padding-left: 20px; }
+.research-help pre { overflow-wrap: anywhere; white-space: pre-wrap; font-size: 12px; line-height: 1.8; }
+.research-help details { margin-top: 16px; }
+.research-help details summary { cursor: pointer; min-height: 44px; padding: 10px 0; }
+.research-form .research-help { margin: 0; }
+.research-form .research-help > .form-body { padding-top: 16px; }
+.research-shell .research-field-hint { font-size: 12px; line-height: 1.7; color: var(--muted); font-weight: 400; }
+.research-record-details { font-size: 12px; color: var(--muted); }
+.research-record-details p { overflow-wrap: anywhere; max-width: 80ch; }
+.research-narrow { max-width: 760px; }
+.research-create-data { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); }
+.research-passage .research-context { margin-top: 8px; }
+.research-result-guide { margin: 0 0 32px; max-width: 95ch; }
+.research-result-guide > p { margin-top: 10px; font-size: 15px; line-height: 1.75; }
+.research-result-guide > .research-caution { margin-top: 12px; font-size: 13px; }
+.research-table-note { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 4px; }
+.research-answer-examples { margin: 36px 0; scroll-margin-top: 24px; }
+.research-metric-guide strong { color: var(--ink); font-weight: 600; }
+@media (max-width: 767px) {
+  .research-intro { margin-top: -12px; font-size: 14px; }
+  .research-next-step { flex-direction: column; align-items: flex-start; gap: 20px; padding-bottom: 28px; }
+  .research-data-summary { gap: 8px 20px; font-size: 13px; }
+  .research-record-controls > label:first-child { flex-basis: 100%; }
+  .research-qa footer { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .research-result-guide > p { font-size: 14px; }
+}
+
+@media (max-width: 767px) {
+  .research-shell .research-score-table { display: block; }
+  .research-score-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .research-score-table tbody { display: block; }
+  .research-score-table tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 20px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .research-shell .research-score-table td { display: block; padding: 0; border: 0; white-space: normal; }
+  .research-score-table td:first-child, .research-score-table td:last-child { grid-column: 1 / -1; }
+  .research-score-table td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .research-shell .research-score-table tbody tr:hover { background: transparent; }
+}
