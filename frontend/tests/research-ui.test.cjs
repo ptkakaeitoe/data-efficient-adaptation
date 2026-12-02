@@ -136,7 +136,10 @@ test('stylesheet scopes changes and includes desktop, tablet, mobile, focus and 
 
 test('research palette stays monochrome and nonessential subtitles are removed', () => {
   const css = fs.readFileSync(path.join(root, 'app/research.css'), 'utf8');
+  // One accent colour is allowed (matches the presentation deck); every other colour stays grey.
+  const accents = new Set(['2659f2', '1d47c7']);
   for (const [, hex] of css.matchAll(/#([0-9a-f]{3,6})\b/gi)) {
+    if (accents.has(hex.toLowerCase())) continue;
     const channels = hex.length === 3 ? [...hex] : [hex.slice(0,2), hex.slice(2,4), hex.slice(4,6)];
     assert.ok(channels.every(channel => channel === channels[0]), `Non-monochrome color #${hex}`);
   }

@@ -1,0 +1,488 @@
+MODEL STUDIO: PRESENTATION AND APP DEMONSTRATION GUIDE
+
+Based on the current source code and saved research evidence, 11 November 2026.
+This guide explains the existing study; preparing it did not rerun experiments.
+
+1. THE PROJECT IN ONE MINUTE
+
+Suggested opening:
+
+"Our project investigates how to use a small amount of domain data effectively.
+We ask whether a small language model learns better by repeating the same
+examples or by mixing those examples with AI-written versions of their questions.
+We give each training method the same input-token budget.
+
+We download two pretrained models. Qwen is the teacher that creates questions
+and answers from Wikipedia passages. SmolLM2 is the smaller student that we
+adapt using LoRA. We then compare the trained students on held-out questions.
+Model Studio is the local application that organizes these datasets,
+experiments, results, and model demonstrations."
+
+The evaluated task is English-language reading comprehension about Myanmar.
+The model receives BOTH a passage and a question and generates a short answer.
+This study does not measure Burmese-language ability or answering from memory.
+
+Simple workflow:
+
+Download pretrained models
+  -> use an existing collected and prepared Wikipedia corpus
+  -> generate and automatically check question-answer examples
+  -> select the limited training subset and generate question rewrites
+  -> run a validation-only pilot
+  -> freeze the main experiment settings
+  -> adapt the student under three data strategies
+  -> evaluate on held-out questions
+  -> compare scores and inspect predictions
+  -> report the evidence in the paper.
+
+2. WHAT EACH MODEL DOES
+
+Student: HuggingFaceTB/SmolLM2-135M-Instruct
+  - Approximately 135 million parameters.
+  - Starts with pretrained instruction-following weights.
+  - Receives LoRA adaptation in the experiment.
+  - Its generated answers are evaluated for the reported results.
+
+Teacher: mlx-community/Qwen2.5-1.5B-Instruct-4bit
+  - Approximately 1.5 billion parameters, in a four-bit MLX conversion.
+  - Creates original questions, reference answers, and question paraphrases.
+  - Answers the questions again in a separate checking pass.
+  - Is not the student being trained in the comparison.
+
+Suggested wording:
+"Downloading gives us a model that has already learned general language.
+Fine-tuning adapts that model to our short-answer task. During LoRA training,
+we keep the original student weights frozen and learn small additional weight
+matrices. We are not training the current research model from the beginning."
+
+The original from-scratch Transformer studio still exists at /legacy. Treat
+that as a separate earlier workflow, not the method used for the main paper.
+
+3. INSTALLATION AND STARTUP
+
+Use an Apple Silicon Mac for the research engine. The recorded study used an
+Apple M5 laptop with 16 GB unified memory and the MLX framework.
+
+First-time setup, from the project directory:
+
+  python3.12 -m venv .venv-research
+  .venv-research/bin/python -m pip install -r requirements-research.txt
+  .venv-research/bin/python scripts/research_setup.py
+
+The setup script downloads the public student and teacher weights from Hugging
+Face into artifacts/base_models/ and records their details in research/models.json.
+The current script pins the study's exact model revisions. Downloading requires
+internet access; model generation, training, and evaluation then run locally
+without a paid inference API. Wikipedia collection also needs internet access.
+
+For an already configured presentation machine, reuse the existing model files,
+dataset, and results. There is no need to download or train again for the demo.
+
+Install uv and Node.js 20.9 or newer if they are not already installed.
+
+Terminal 1, start the backend:
+
+  uv run main.py
+
+Terminal 2, install frontend packages on first setup, then start the frontend:
+
+  npm ci --prefix frontend
+  npm run dev --prefix frontend
+
+Open http://127.0.0.1:3000/ in the browser.
+The backend is at http://127.0.0.1:8000/.
+
+Suggested wording:
+"The frontend provides the controls we click. The backend validates requests
+and starts background jobs. A separate Python research environment runs the
+local models. The app reads saved files to display datasets and results."
+
+4. DATA COLLECTION AND PREPARATION
+
+The original source articles were already collected before the main experiment.
+They are English Wikipedia articles about Myanmar, with source titles, URLs,
+revision information where available, topics, and license metadata.
+
+The preparation pipeline checks records, filters weakly related articles into
+quarantine, removes duplicates, and separates articles into train, validation,
+and test pools. Keeping an article in one split reduces direct overlap.
+
+Important distinction:
+  - The initial corpus configuration uses 90%/5%/5% source splits.
+  - The final QA study selects 160/40/80 accepted examples from those pools.
+  - Do not describe 160/40/80 as the initial corpus split percentages.
+
+The research question builder requires prepared Wikipedia JSONL splits with
+article provenance: train.jsonl, validation.jsonl, and test.jsonl. A plain-text
+upload alone does not provide the required source records.
+
+If collecting a new corpus, open the original studio at /legacy and use Web
+scraping. The result is a raw corpus. Source preparation is a separate step.
+The existing CLI preparation command is:
+
+  .venv-research/bin/python -m src.prepare
+
+Before using it, inspect configs/prepare.yaml. It currently reads
+data/raw/wikipedia_10m/paragraphs.jsonl and writes data/processed/wikipedia/.
+That command rewrites its configured prepared outputs. For a new collection,
+use the correct source path and a separate output directory. A tiny collection
+may not contain enough eligible articles for the requested QA dataset sizes.
+
+For presenting the completed paper, use the existing prepared corpus and saved
+QA dataset instead of repeating collection and preparation.
+
+5. HOW THE QUESTION SET WAS CREATED
+
+Step A: Select short passages from distinct articles in the prepared splits.
+The builder initially considers passages of 55-180 words, trims them to at most
+120 words, and requires at least 45 words after trimming.
+
+Step B: Ask Qwen for a factual question and a short answer copied from the passage.
+
+Step C: Apply automatic checks. The question must have an acceptable format,
+the answer must occur exactly in the passage, and the question must not reveal
+the answer. A separate pass of the SAME Qwen model answers the question again;
+its normalized answer must match the proposed reference.
+
+Step D: Keep 160 training, 40 validation, and 80 test examples, one per article.
+The final dataset contains 280 original QA examples in total.
+
+Step E: Select a deterministic 25% subset of the training examples: 40 examples.
+Both limited-data methods use exactly this same subset.
+
+Step F: Generate up to two accepted question paraphrases per limited example.
+Keep the passage and reference answer unchanged. The final main dataset has
+72 accepted paraphrases across 37 of the 40 training parents. Three parents
+have no accepted paraphrases. No validation or test example is augmented for
+training.
+
+Dataset used by the paper: qa-e873f9a0a191.
+
+Actual training example to explain paraphrasing:
+  Article: National Coalition Government of the Union of Burma
+  Original: Where was the headquarters of the National Coalition Government
+            of the Union of Burma?
+  Rewrite: What location served as the headquarters for the National Coalition
+           Government of the Union of Burma?
+  Recorded answer for both: Rockville, Maryland, United States.
+
+Suggested wording:
+"Augmentation changes how the question is asked. In the main experiment it
+does not add a new passage or a new reference answer."
+
+The answers are machine-generated reference labels, sometimes called silver
+labels. Zero examples are recorded as human reviewed. These checks can still
+accept a question with a wrong or ambiguous answer. Some older metadata calls
+the second pass 'independent'; it uses the same model and is not independent
+human or independent-model verification.
+
+For example, one inspected training record from 'Nogmung' asks 'What is the
+last town encountered?' but records 'Hkakaborazi National Park' as its answer.
+The passage identifies Nogmung as the town. This apparent mismatch illustrates
+the limitation; it is not a measured error rate for the dataset. Preserve the
+frozen study evidence and disclose limitations rather than silently changing
+its labels after evaluation.
+
+6. THE EXPERIMENT, STEP BY STEP
+
+First run a small pilot:
+  - 16,384 input tokens per adapted run.
+  - Seed 17.
+  - Evaluate on the 40 validation questions only.
+  - Use this to check feasibility before the main test evaluation.
+
+Then register the main protocol before generating its test predictions:
+  - Main protocol: exp-6996d73ccece.
+  - Input-token budget: 262,144 per adapted run.
+  - Seeds: 17, 42, 2026, paired across conditions.
+  - Block size: 512 tokens; batch size: 2 blocks.
+  - Updates: 262,144 / (512 x 2) = 256 per adapted run.
+  - LoRA rank: 8; scale: 16; dropout: 0.
+  - Query and value projections adapted in every transformer block.
+  - 460,800 trainable adapter parameters.
+  - Nominal learning rate: 0.0001; optimizer: AdamW.
+
+Compare four conditions:
+
+  Before extra training / baseline
+    Evaluate the original student with no adaptation.
+
+  Repeat the same examples / repetition
+    Sample from the same 40 original training examples repeatedly.
+
+  Add AI-written questions / augmentation
+    Draw from either the 40 originals or their 72 accepted paraphrases.
+    Each draw chooses the original/variant branch with probability 0.5.
+    This does not guarantee an exact 50/50 split of processed tokens.
+
+  Use all available examples / full_data
+    Sample from all 160 original training examples under the same token budget.
+
+Each adapted run starts from the same pretrained student, rather than continuing
+from the preceding condition. Three methods x three seeds gives nine trained
+runs, plus one baseline evaluation: ten completed main evaluations.
+
+The loss supervises answer completion tokens rather than passage/question
+tokens. However, the budget counts ALL input tokens, including prompts.
+Equal input tokens do not mean equal answer supervision, equal training time,
+or equal total cost. Teacher generation is an additional preparation cost.
+
+The final fixed-budget adapter is evaluated. The study does not pick a checkpoint
+using the best test score. Main suite runs use fresh processes and rotate the
+condition order across seeds.
+
+Suggested wording:
+"We control the learner's text-processing allowance so that a larger synthetic
+pool does not automatically receive more training. Seeds repeat the comparison
+with different training randomness. The limited source subset stays fixed."
+
+7. HOW TO USE THE APP: PRESENTATION DEMO
+
+Use this order for a short demo. Existing evidence is sufficient; the buttons
+for creating new datasets and training are for explaining the workflow.
+
+A. Overview
+  Open http://127.0.0.1:3000/ and confirm the Connected indicator.
+  Say: "This workspace brings together the examples, comparison, and results."
+
+B. Examples
+  Choose the main question set, identified by qa-e873f9a0a191 in technical
+  details and 72 rewritten questions in the selector.
+  Use Show -> All training examples, then Small training subset, then
+  AI-written questions. Open a passage and point out the question, expected
+  answer, and source link.
+  Say: "Each example contains the text the model reads, the question, and the
+  recorded answer. Both limited-data methods start with the same 40 examples."
+
+  To explain new data creation: expand Create a new question set, choose the
+  prepared Article collection, inspect Change question-set size, and explain
+  Create question set. Clicking it starts generation, not student training.
+  Progress for app-launched jobs appears in Activity.
+
+C. Compare
+  Open the saved main comparison exp-6996d73ccece and expand Saved settings.
+  Point out 262,144 tokens and seeds 17, 42, 2026.
+  Say: "Saving a comparison fixes its settings before training and evaluation."
+
+  To create a new comparison: New comparison -> choose the question set ->
+  choose Try a small comparison first or Run the final evaluation -> inspect
+  Advanced training settings -> Save comparison -> Start training.
+  Save comparison alone does not start training. Completed saved comparisons
+  already have their results and do not need another training run for the demo.
+
+D. Results
+  Select the saved MAIN comparison, not a validation-only trial or follow-up.
+  Show Answer match, Word overlap (F1), and See answers.
+  Compare Expected with Model said, then show the Run ledger and Download scores.
+  Say: "The table summarizes the runs, while the saved answers let us inspect
+  the behavior behind the averages."
+
+E. Model
+  Select a completed trained SmolLM2 condition and seed from the dropdown.
+  For a reliable task demonstration, copy a TRAINING example's question and
+  full passage from Examples; paste the question into Prompt and the passage
+  into Source text (optional). A training example demonstrates inference but
+  does not demonstrate generalization to unseen material.
+  Open Output limit and set Maximum tokens to 32, then click Generate.
+  Say: "This loads the student base model plus the selected LoRA adapter and
+  produces a fresh passage-based answer on this computer."
+  You can repeat with another checkpoint using the same question and passage.
+  One example illustrates behavior; the held-out result table supports the
+  measured comparison. Interactive generation does not change saved research
+  scores, and its default 256-token limit differs from evaluation's 32 tokens.
+
+F. Paper
+  Show the five chapters, References, and Download paper.
+  The download endpoint currently serves the Word (.docx) paper. A PDF also
+  exists locally at research/Data_Efficient_Adaptation_Paper.pdf.
+
+G. Activity, if needed
+  Show progress and logs for tasks launched through the app.
+  Terminal-launched work is not listed as an app job; completed research files
+  still appear in the dataset/result views. Avoid overlapping model jobs while
+  demonstrating: the app and CLI share a model-operation lock.
+
+8. HOW EVALUATION WORKS AND WHAT THE RESULTS MEAN
+
+Each main evaluation uses the same 80 held-out article questions, with their
+passages supplied. Generation is greedy, temperature zero, maximum 32 new tokens.
+
+Exact match (EM), the primary measure:
+  Normalize case, ASCII punctuation, English articles, and whitespace, then
+  check whether the predicted and reference answers are equal.
+
+Token F1, a secondary measure:
+  Measure normalized word overlap for each question and average across questions.
+  A partially matching answer can receive some credit.
+
+Saved main results, averaged across the three seeds for adapted conditions:
+
+  Method                         Exact match      Token F1
+  Before extra training             0.00%           23.27%
+  Repeat the same examples         54.17%           63.03%
+  Add AI-written questions         48.75%           58.41%
+  Use all available examples       61.25%           70.03%
+
+Suggested result statement:
+"Repetition had a higher observed mean than paraphrase augmentation. The exact
+match difference, augmentation minus repetition, was minus 5.42 percentage
+points. Its 95% paired bootstrap interval ranged from minus 11.25 to plus 1.25
+points and includes zero. This study therefore did not provide clear evidence
+that this augmentation policy improves performance over repetition."
+
+The bootstrap resamples the 80 test articles after averaging paired seed
+differences. It does not cover every possible seed, source subset, or domain.
+Augmentation performed better than repetition at seed 2026, so the ranking
+was not identical across all seeds. Full data had the highest observed mean.
+
+Do not call 0% baseline exact match 'zero knowledge' or 'zero factual accuracy'.
+An answer with extra explanation can fail exact match. A later diagnostic
+found reference-token containment in 73.75% of baseline responses, but that
+diagnostic is not semantic accuracy and does not replace the primary metric.
+
+9. HOW THE PAPER WAS PUT TOGETHER
+
+Explain the evidence process and the chapter structure separately.
+
+Chapter 1 - Introduction
+  Explain the limited-data problem, objectives, research question, and scope.
+  Question: Does synthetic augmentation outperform repetition under a fixed
+  fine-tuning token budget?
+
+Chapter 2 - Literature Review
+  Explain the role of the works discussed in research/literature-review.txt:
+  - LoRA: how pretrained models can be adapted with fewer trainable parameters.
+  - QLoRA: related efficient adaptation, without claiming our implementation
+    reproduces the complete QLoRA method.
+  - Data repetition: why repeated exposure is a meaningful baseline.
+  - Synthetic augmentation and rephrasing: why changing wording might help,
+    while benefits can depend on the task and generation cost.
+  - Roundtrip checks and deduplication: how data quality and split overlap
+    affect the comparison.
+  - SQuAD-style metrics, seed variation, and paired analysis: how to evaluate
+    short answers and avoid relying on one favorable run.
+  Say: "The literature motivates our controlled comparison. We do not claim
+  that LoRA, repetition, or synthetic augmentation is a new invention here."
+
+Chapter 3 - Research Methodology
+  Explain sources, article splits, teacher-generated QA, filtering, the limited
+  subset, paraphrases, LoRA settings, token accounting, pilot, and evaluation.
+  Mention that protocol and dataset hashes preserve the recorded configuration.
+  This is a local configuration freeze, not a public preregistration.
+
+Chapter 4 - Results and Discussion
+  Report the main test scores, per-seed variation, paired differences, runtime,
+  memory measurements, and example predictions. Keep pilot results separate.
+  Discuss reference-label quality and short-answer format effects.
+
+Chapter 5 - Conclusion
+  Answer the research question for this model, data, and budget. State that
+  augmentation did not demonstrate a clear advantage. Recommend independent
+  human label review, more seeds, additional limited subsets, and replication.
+
+Behind the document:
+  research/paper-chapters.txt contains the introduction and methodology text.
+  research/literature-review.txt supplies the literature review text.
+  research/build_paper.py assembles the paper, reading saved run metadata to
+  calculate main result tables and inserting discussion and follow-up material.
+  Its final mode checks the ten-run grid, input budgets, and evaluation counts.
+  Other paper scripts handle document cleanup, formatting, and verification.
+  Downloading the paper from the app serves the saved document; it does not
+  train models, regenerate results, or write a new paper on demand.
+
+The manuscript discloses AI assistance in drafting, development, and research
+support. The author should verify the text and references and follow the
+course's disclosure requirements. Software checks establish selected app
+behaviors; they do not establish scientific validity or label correctness.
+
+10. FOLLOW-UP WORK, IF ASKED
+
+Two later validation-only attempts asked additional questions about different
+answer spans in the SAME 40 training passages. The second used answer anchors.
+These differ from the main experiment's same-answer question paraphrases.
+
+  Iteration 1: 18 additional questions across 16 parents.
+  Iteration 2: 62 additional questions across 35 parents.
+  At seed 17 on 40 validation items, both augmentation attempts scored 55.0%
+  exact match, compared with 57.5% for their repetition comparator.
+
+These development scores are not new main-test results. The reserved 160-article
+follow-up holdout remains unevaluated. Do not report an unrun four-strategy
+grid or a successful holdout confirmation.
+
+11. LIKELY PRESENTATION QUESTIONS
+
+Q: Why download pretrained models instead of building the whole model?
+A: The research question concerns adaptation with limited domain data. Starting
+   from a shared pretrained checkpoint makes that local comparison practical.
+
+Q: Does the teacher teach the student directly during training?
+A: It creates and checks the dataset beforehand. The student then trains on
+   saved examples; it does not query the teacher for each training update.
+
+Q: Why use LoRA?
+A: It trains a small set of added parameters while freezing the base model.
+   This makes the local adaptation manageable and keeps the starting model fixed.
+
+Q: Why not just compare equal epochs?
+A: Augmentation changes dataset size and example length. Equal epochs could
+   expose the learner to different amounts of text. We match input tokens.
+
+Q: Why three seeds?
+A: They reveal some training variability. They do not test different limited
+   subsets or provide a complete robustness assessment.
+
+Q: Are the answers verified by people?
+A: No. Exact-span and same-teacher checks are automatic and can retain errors.
+   The scores measure agreement with machine-generated reference answers.
+
+Q: Can this app answer any question about Myanmar?
+A: The evaluated capability is answering short questions from supplied passages.
+   General prompting exists in Model, but the paper does not evaluate it.
+
+Q: Is this retrieval-augmented generation (RAG)?
+A: The evaluation supplies the passage directly. No retrieval system is being
+   evaluated, and the study does not establish search or retrieval quality.
+
+Q: Did augmentation win?
+A: No clear advantage was demonstrated. Its main mean was lower than repetition,
+   and the paired interval included zero. That does not prove augmentation is
+   generally harmful or that every augmentation approach will fail.
+
+Q: What is the contribution if augmentation did not win?
+A: A controlled local comparison and traceable evidence for its outcome.
+   A research question can be answered without a positive treatment result.
+
+Q: How fast is it and how much memory does it need?
+A: Recorded mean training-loop times were about 39-41 seconds per main adapted
+   run. That excludes download, data generation, and evaluation. Peak MLX
+   allocated memory was about 1.70 GB across loading/training/evaluation; this
+   is not the machine's total RAM requirement or a promised runtime elsewhere.
+
+12. FINAL SPEAKING PARAGRAPH
+
+"We downloaded pretrained teacher and student models, created a source-grounded
+question-answer dataset from prepared Wikipedia articles, and compared three
+ways of adapting the same student. The limited-data methods used the same
+40 original examples, and every adapted run processed 262,144 input tokens.
+We evaluated the final models on 80 held-out article questions across three
+paired seeds. Repetition averaged 54.17% exact match and augmentation 48.75%.
+Our uncertainty interval includes zero, so we did not establish an augmentation
+benefit. The app makes the examples, frozen settings, predictions, and results
+inspectable. Independent human checking of the generated labels remains an
+important next step."
+
+SOURCE MAP FOR CHECKING THIS GUIDE
+
+  README.md: installation, app startup, research workflow, and evidence limits.
+  scripts/research_setup.py: current pinned model downloads.
+  src/prepare.py and configs/prepare.yaml: original corpus preparation.
+  backend/research/data.py: question generation and automatic filtering.
+  backend/research/runner.py: LoRA, token packing, training, and evaluation.
+  backend/research/generation.py: interactive model/adapter generation.
+  frontend/components/research-studio.tsx: current screen names and controls.
+  research/models.json: the recorded student and teacher checkpoints.
+  research/results/exp-6996d73ccece/: main protocol, manifest, and comparison.
+  research/EVIDENCE_README.txt: reproduction details and interpretation limits.
+  research/quality-iteration-1.md and quality-iteration-2.md: later development.
+  research/build_paper.py: document assembly and result-table calculations.
