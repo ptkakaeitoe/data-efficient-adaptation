@@ -22,8 +22,36 @@ assert "".join(items) == body, "unparsed body content"
 text = lambda p: "".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", p)).strip()
 style = lambda p: (re.search(r'<w:pStyle w:val="([^"]+)"', p) or [None, ""])[1]
 
+FIG_DIR = HERE / "figures"
+figures = []  # (rid, media name, png bytes)
+CAPTION_PPR = ('<w:pPr><w:ind w:firstLine="0"/><w:jc w:val="center"/><w:pStyle w:val="Caption"/><w:keepLines/>'
+               '<w:spacing w:before="60" w:after="240" w:line="264" w:lineRule="auto"/><w:outlineLvl w:val="9"/></w:pPr>')
+CAPTION_RPR = '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman"/><w:b/><w:color w:val="000000"/><w:sz w:val="22"/></w:rPr>'
+
+def figure_xml(spec):
+    import struct
+    name, caption = spec.split("|", 1)
+    data = (FIG_DIR / f"{name}.png").read_bytes()
+    w, h = struct.unpack(">II", data[16:24])
+    n = len(figures) + 1
+    rid, media = f"rIdFig{n}", f"fig{n}_{name}.png"
+    figures.append((rid, media, data))
+    cx = min(int(5.2 * 914400), int(w / 300 * 914400)); cy = int(cx * h / w)
+    pic = (f'<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{cx}" cy="{cy}"/>'
+           f'<wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="{9000+n}" name="{media}" descr="{escape(caption)}"/><wp:cNvGraphicFramePr/>'
+           '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+           f'<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="{media}"/><pic:cNvPicPr/></pic:nvPicPr>'
+           f'<pic:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+           f'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'
+           '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>')
+    img_p = ('<w:p><w:pPr><w:keepNext/><w:ind w:firstLine="0"/><w:jc w:val="center"/><w:spacing w:before="240" w:after="0"/></w:pPr>' + pic + '</w:p>')
+    cap_p = f'<w:p>{CAPTION_PPR}<w:r>{CAPTION_RPR}<w:t xml:space="preserve">{escape(caption)}</w:t></w:r></w:p>'
+    return img_p + cap_p
+
 def para_from(template, new_text):
-    """Clone a single-run body paragraph and swap its text."""
+    """Clone a single-run body paragraph and swap its text (or emit a figure)."""
+    if new_text.startswith("[FIG:"):
+        return figure_xml(new_text[5:-1])
     assert "<w:sectPr" not in template
     runs = re.findall(r"<w:r>.*?</w:r>", template, re.S)
     run = runs[0]
@@ -116,7 +144,57 @@ for i in toc_items:
     out[i] = None
 out = [p for p in out if p is not None]
 
-new_doc = head + "".join(out) + tail
+new_doc = (head + "".join(out) + tail).replace(">List of Tables<", ">List of Tables and Figures<")
+# Tables describe the method only: no dataset counts, IDs or results.
+CELL_TEXT = {
+    "40 original QA examples": "Limited original questions",
+    "Same 40 originals plus 72 paraphrases": "Limited originals plus their paraphrases",
+    "50% original / 50% variant branch per draw": "Original or paraphrase, equal chance per draw",
+    "160 original QA examples": "All original training questions",
+    "262,144 input tokens / 256 updates": "Same input-token budget for every condition",
+    "Rank 8; scale 16; dropout 0; 460,800 trainable parameters": "LoRA on query and value layers",
+    "17, 42, 2026": "Same fixed seeds for every condition",
+    "Budget / updates": "Training budget",
+    "512 tokens / 2 blocks": "Fixed block length and batch size",
+    "Nominal learning rate": "Learning rate",
+    "0.0001": "Warm-up, then cosine decay",
+    "Final adapter; greedy; maximum 32 new tokens": "Final adapter; greedy decoding; short answers",
+}
+def fix_table(tbl):
+    rows = re.findall(r"<w:tr[ >].*?</w:tr>", tbl, re.S)
+    for r in rows:
+        if re.search(r"<w:t[^>]*>(Protocol|Dataset)</w:t>", r):
+            tbl = tbl.replace(r, "")
+    for old_t, new_t in CELL_TEXT.items():
+        tbl = tbl.replace(f">{old_t}<", f">{escape(new_t)}<")
+    # body cells left-aligned (header row keeps its alignment)
+    first = re.search(r"<w:tr[ >].*?</w:tr>", tbl, re.S).end()
+    return tbl[:first] + tbl[first:].replace('<w:jc w:val="center"/>', '<w:jc w:val="left"/>')
+new_doc = re.sub(r"<w:tbl>.*?</w:tbl>", lambda m: fix_table(m.group(0)), new_doc, flags=re.S)
+# References in APA 7 (author initials, sentence-case titles, italic sources).
+APA = json.loads((HERE / "references_apa.json").read_text())
+def apa_para(m):
+    p = m.group(0)
+    t = "".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", p))
+    key = next((k for k in APA if t.startswith(k)), None)
+    if not key:
+        return p
+    run = re.search(r"<w:r>.*?</w:r>", p, re.S).group(0)
+    rpr = re.search(r"<w:rPr>.*?</w:rPr>", run, re.S).group(0)
+    rpr_i = rpr.replace("</w:rPr>", "<w:i/></w:rPr>")
+    runs = "".join(f'<w:r>{rpr_i if k % 2 else rpr}<w:t xml:space="preserve">{escape(seg)}</w:t></w:r>'
+                   for k, seg in enumerate(APA[key].split("*")) if seg)
+    APA_USED.add(key)
+    return p[:p.index("<w:r>")] + runs + "</w:p>"
+APA_USED = set()
+new_doc = re.sub(r"<w:p>(?:(?!</w:p>).)*?</w:p>", apa_para, new_doc, flags=re.S)
+assert APA_USED == set(APA), set(APA) - APA_USED
+# Keep the paragraph: it holds the cover's section break. Remove only its text run.
+new_doc, n_cut = re.subn(r'<w:r>(?:(?!</w:r>).)*?<w:t>Local controlled experiment with machine derived reference labels</w:t></w:r>', '', new_doc, flags=re.S)
+assert n_cut == 1, n_cut
+# Cover: keep the ID number, drop the "Student ID" label.
+assert "<w:t>Paing Thukha     Student ID 6708371</w:t>" in new_doc
+new_doc = new_doc.replace("<w:t>Paing Thukha     Student ID 6708371</w:t>", "<w:t xml:space=\"preserve\">Paing Thukha     6708371</w:t>")
 settings = zin.read("word/settings.xml").decode()
 if "w:updateFields" not in settings:
     settings = re.sub(r"(<w:settings[^>]*>)", r'\1<w:updateFields w:val="true"/>', settings, count=1)
@@ -128,7 +206,12 @@ with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as zout:
             data = new_doc.encode()
         elif info.filename == "word/settings.xml":
             data = settings.encode()
+        elif info.filename == "word/_rels/document.xml.rels":
+            rels = "".join(f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/{m}"/>' for rid, m, _ in figures)
+            data = data.decode().replace("</Relationships>", rels + "</Relationships>").encode()
         zout.writestr(info, data)
+    for _, m, png in figures:
+        zout.writestr(f"word/media/{m}", png)
 
 print("wrote", OUT)
 print("removed list entries:", removed)
